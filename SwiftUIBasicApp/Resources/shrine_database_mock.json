@@ -1,0 +1,30 @@
+[
+  {
+    "id": "mock_001",
+    "name": "テスト神社 A",
+    "location": {
+      "latitude": 35.6895,
+      "longitude": 139.6917
+    },
+    "foundingYear": "2026年",
+    "deities": [
+      "テスト神"
+    ],
+    "sacredObject": "テストの石",
+    "episode": "これはUIテストおよびユニットテストのためのモックデータです。"
+  },
+  {
+    "id": "mock_002",
+    "name": "テスト神社 B",
+    "location": {
+      "latitude": 34.6937,
+      "longitude": 135.5023
+    },
+    "foundingYear": "2026年",
+    "deities": [
+      "デバッグ神"
+    ],
+    "sacredObject": "黄金のバグ",
+    "episode": "境界値テストや異常系テストに使用するためのデータです。"
+  }
+]

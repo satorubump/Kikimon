@@ -1,0 +1,585 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		6042B51630C0C156004A9F6C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6042B4FD30C0C155004A9F6C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6042B50430C0C155004A9F6C;
+			remoteInfo = SwiftUIBasicApp;
+		};
+		6042B52030C0C156004A9F6C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6042B4FD30C0C155004A9F6C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6042B50430C0C155004A9F6C;
+			remoteInfo = SwiftUIBasicApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		6042B50530C0C155004A9F6C /* SwiftUIBasicApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftUIBasicApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6042B51530C0C156004A9F6C /* SwiftUIBasicAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwiftUIBasicAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6042B51F30C0C156004A9F6C /* SwiftUIBasicAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SwiftUIBasicAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		6042B52530C0C156004A9F6C /* Exceptions for "SwiftUIBasicApp" folder in "SwiftUIBasicApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 6042B50430C0C155004A9F6C /* SwiftUIBasicApp */;
+		};
+		60FC173D30C8765200EF544C /* Exceptions for "SwiftUIBasicAppUITests" folder in "SwiftUIBasicApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				ShrineUITests.swift,
+			);
+			target = 6042B50430C0C155004A9F6C /* SwiftUIBasicApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		6042B50730C0C155004A9F6C /* SwiftUIBasicApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6042B52530C0C156004A9F6C /* Exceptions for "SwiftUIBasicApp" folder in "SwiftUIBasicApp" target */,
+			);
+			path = SwiftUIBasicApp;
+			sourceTree = "<group>";
+		};
+		6042B51830C0C156004A9F6C /* SwiftUIBasicAppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SwiftUIBasicAppTests;
+			sourceTree = "<group>";
+		};
+		6042B52230C0C156004A9F6C /* SwiftUIBasicAppUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				60FC173D30C8765200EF544C /* Exceptions for "SwiftUIBasicAppUITests" folder in "SwiftUIBasicApp" target */,
+			);
+			path = SwiftUIBasicAppUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6042B50230C0C155004A9F6C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		6042B51230C0C156004A9F6C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		6042B51C30C0C156004A9F6C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6042B4FC30C0C155004A9F6C = {
+			isa = PBXGroup;
+			children = (
+				6042B50730C0C155004A9F6C /* SwiftUIBasicApp */,
+				6042B51830C0C156004A9F6C /* SwiftUIBasicAppTests */,
+				6042B52230C0C156004A9F6C /* SwiftUIBasicAppUITests */,
+				6042B50630C0C155004A9F6C /* Products */,
+			);
+			sourceTree = "<group>";
+			usesTabs = 0;
+		};
+		6042B50630C0C155004A9F6C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6042B50530C0C155004A9F6C /* SwiftUIBasicApp.app */,
+				6042B51530C0C156004A9F6C /* SwiftUIBasicAppTests.xctest */,
+				6042B51F30C0C156004A9F6C /* SwiftUIBasicAppUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6042B50430C0C155004A9F6C /* SwiftUIBasicApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6042B52630C0C156004A9F6C /* Build configuration list for PBXNativeTarget "SwiftUIBasicApp" */;
+			buildPhases = (
+				6042B50130C0C155004A9F6C /* Sources */,
+				6042B50230C0C155004A9F6C /* Frameworks */,
+				6042B50330C0C155004A9F6C /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				6042B50730C0C155004A9F6C /* SwiftUIBasicApp */,
+				6042B52230C0C156004A9F6C /* SwiftUIBasicAppUITests */,
+			);
+			name = SwiftUIBasicApp;
+			productName = SwiftUIBasicApp;
+			productReference = 6042B50530C0C155004A9F6C /* SwiftUIBasicApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6042B51430C0C156004A9F6C /* SwiftUIBasicAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6042B52B30C0C156004A9F6C /* Build configuration list for PBXNativeTarget "SwiftUIBasicAppTests" */;
+			buildPhases = (
+				6042B51130C0C156004A9F6C /* Sources */,
+				6042B51230C0C156004A9F6C /* Frameworks */,
+				6042B51330C0C156004A9F6C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6042B51730C0C156004A9F6C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6042B51830C0C156004A9F6C /* SwiftUIBasicAppTests */,
+			);
+			name = SwiftUIBasicAppTests;
+			productName = SwiftUIBasicAppTests;
+			productReference = 6042B51530C0C156004A9F6C /* SwiftUIBasicAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6042B51E30C0C156004A9F6C /* SwiftUIBasicAppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6042B52E30C0C156004A9F6C /* Build configuration list for PBXNativeTarget "SwiftUIBasicAppUITests" */;
+			buildPhases = (
+				6042B51B30C0C156004A9F6C /* Sources */,
+				6042B51C30C0C156004A9F6C /* Frameworks */,
+				6042B51D30C0C156004A9F6C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6042B52130C0C156004A9F6C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6042B52230C0C156004A9F6C /* SwiftUIBasicAppUITests */,
+			);
+			name = SwiftUIBasicAppUITests;
+			productName = SwiftUIBasicAppUITests;
+			productReference = 6042B51F30C0C156004A9F6C /* SwiftUIBasicAppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6042B4FD30C0C155004A9F6C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					6042B50430C0C155004A9F6C = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					6042B51430C0C156004A9F6C = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 6042B50430C0C155004A9F6C;
+					};
+					6042B51E30C0C156004A9F6C = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 6042B50430C0C155004A9F6C;
+					};
+				};
+			};
+			buildConfigurationList = 6042B50030C0C155004A9F6C /* Build configuration list for PBXProject "SwiftUIBasicApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 6042B4FC30C0C155004A9F6C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6042B50630C0C155004A9F6C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6042B50430C0C155004A9F6C /* SwiftUIBasicApp */,
+				6042B51430C0C156004A9F6C /* SwiftUIBasicAppTests */,
+				6042B51E30C0C156004A9F6C /* SwiftUIBasicAppUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6042B50330C0C155004A9F6C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		6042B51330C0C156004A9F6C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		6042B51D30C0C156004A9F6C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6042B50130C0C155004A9F6C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		6042B51130C0C156004A9F6C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		6042B51B30C0C156004A9F6C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6042B51730C0C156004A9F6C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6042B50430C0C155004A9F6C /* SwiftUIBasicApp */;
+			targetProxy = 6042B51630C0C156004A9F6C /* PBXContainerItemProxy */;
+		};
+		6042B52130C0C156004A9F6C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6042B50430C0C155004A9F6C /* SwiftUIBasicApp */;
+			targetProxy = 6042B52030C0C156004A9F6C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		6042B52730C0C156004A9F6C /* Debug configuration for PBXNativeTarget "SwiftUIBasicApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3QN9G7362Z;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SwiftUIBasicApp/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "カメラを使います";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Locationサービスを使います";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arkit;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = satoru.SwiftUIBasicApp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6042B52830C0C156004A9F6C /* Release configuration for PBXNativeTarget "SwiftUIBasicApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3QN9G7362Z;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SwiftUIBasicApp/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "カメラを使います";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Locationサービスを使います";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arkit;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = satoru.SwiftUIBasicApp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6042B52930C0C156004A9F6C /* Debug configuration for PBXProject "SwiftUIBasicApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		6042B52A30C0C156004A9F6C /* Release configuration for PBXProject "SwiftUIBasicApp" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6042B52C30C0C156004A9F6C /* Debug configuration for PBXNativeTarget "SwiftUIBasicAppTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3QN9G7362Z;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = satoru.SwiftUIBasicAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwiftUIBasicApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwiftUIBasicApp";
+			};
+			name = Debug;
+		};
+		6042B52D30C0C156004A9F6C /* Release configuration for PBXNativeTarget "SwiftUIBasicAppTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3QN9G7362Z;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = satoru.SwiftUIBasicAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SwiftUIBasicApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SwiftUIBasicApp";
+			};
+			name = Release;
+		};
+		6042B52F30C0C156004A9F6C /* Debug configuration for PBXNativeTarget "SwiftUIBasicAppUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3QN9G7362Z;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = satoru.SwiftUIBasicAppUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SwiftUIBasicApp;
+			};
+			name = Debug;
+		};
+		6042B53030C0C156004A9F6C /* Release configuration for PBXNativeTarget "SwiftUIBasicAppUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3QN9G7362Z;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = satoru.SwiftUIBasicAppUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SwiftUIBasicApp;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6042B50030C0C155004A9F6C /* Build configuration list for PBXProject "SwiftUIBasicApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6042B52930C0C156004A9F6C /* Debug configuration for PBXProject "SwiftUIBasicApp" */,
+				6042B52A30C0C156004A9F6C /* Release configuration for PBXProject "SwiftUIBasicApp" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		6042B52630C0C156004A9F6C /* Build configuration list for PBXNativeTarget "SwiftUIBasicApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6042B52730C0C156004A9F6C /* Debug configuration for PBXNativeTarget "SwiftUIBasicApp" */,
+				6042B52830C0C156004A9F6C /* Release configuration for PBXNativeTarget "SwiftUIBasicApp" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		6042B52B30C0C156004A9F6C /* Build configuration list for PBXNativeTarget "SwiftUIBasicAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6042B52C30C0C156004A9F6C /* Debug configuration for PBXNativeTarget "SwiftUIBasicAppTests" */,
+				6042B52D30C0C156004A9F6C /* Release configuration for PBXNativeTarget "SwiftUIBasicAppTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		6042B52E30C0C156004A9F6C /* Build configuration list for PBXNativeTarget "SwiftUIBasicAppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6042B52F30C0C156004A9F6C /* Debug configuration for PBXNativeTarget "SwiftUIBasicAppUITests" */,
+				6042B53030C0C156004A9F6C /* Release configuration for PBXNativeTarget "SwiftUIBasicAppUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6042B4FD30C0C155004A9F6C /* Project object */;
+	validationLevel = 1;
+}
