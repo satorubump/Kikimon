@@ -21,6 +21,7 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     
     func setup() {
         let session = AVCaptureSession()
+        session.sessionPreset = .photo
         self.session = session
         
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position) else {
@@ -30,6 +31,9 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
         
         session.beginConfiguration() // 明示的に設定開始
         do {
+            // フォーカス・露出等の基本設定を適用
+            try configureDevice(device)
+
             let input = try AVCaptureDeviceInput(device: device)
             if session.canAddInput(input) {
                 session.addInput(input)
@@ -55,6 +59,27 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
             session.commitConfiguration()
             print("❌ [CameraSessionManager] Setup error: \(error)")
         }
+    }
+
+    private func configureDevice(_ device: AVCaptureDevice) throws {
+        try device.lockForConfiguration()
+        
+        // 遠方のボケを防ぐため、継続的オートフォーカスを有効にする
+        if device.isFocusModeSupported(.continuousAutoFocus) {
+            device.focusMode = .continuousAutoFocus
+        } else if device.isFocusModeSupported(.autoFocus) {
+            device.focusMode = .autoFocus
+        }
+        
+        // 露出とホワイトバランスも最適化
+        if device.isExposureModeSupported(.continuousAutoExposure) {
+            device.exposureMode = .continuousAutoExposure
+        }
+        if device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
+            device.whiteBalanceMode = .continuousAutoWhiteBalance
+        }
+        
+        device.unlockForConfiguration()
     }
     
     func start() {
