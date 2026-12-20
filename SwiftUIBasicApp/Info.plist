@@ -8,6 +8,10 @@
 	<string>撮影した写真をアルバムに保存するためにアクセスします。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>撮影した写真をアルバムに保存し、管理するためにアクセスします。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>音声で質問を入力し、AIコンシェルジュ「オムスビー」と対話するために音声認識を使用します。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>音声入力のためにマイクを使用してあなたの声を聴き取ります。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -16,7 +16,7 @@ final class ShrineManager {
     var bearingToNearestShrine: Double = 0
     var dismissedShrines: Set<String> = []
     
-    private let synthesizer = AVSpeechSynthesizer()
+    // Using TTSService.shared instead of local synthesizer
     private let locationManager = LocationManager.shared
     private var cancellables = Set<AnyCancellable>()
 
@@ -140,9 +140,7 @@ final class ShrineManager {
         let deitiesList = shrine.deities.joined(separator: "、")
         let message = "\(shrine.name)に到着しました。創建は\(shrine.foundingYear)で、御祭神は\(deitiesList)、御神体は\(shrine.sacredObject)です。\(shrine.episode)"
         
-        let utterance = AVSpeechUtterance(string: message)
-        utterance.voice = AVSpeechSynthesisVoice(language: "ja-JP")
-        synthesizer.speak(utterance)
+        TTSService.shared.speak(message)
     }
 
     func dismissCurrentShrine() {
