@@ -3,14 +3,21 @@ import AVFoundation
 import AudioToolbox
 
 struct GenericPhotoCaptureView: View {
+    enum CaptureMode { case photo, video }
+    
     let position: AVCaptureDevice.Position
-    var onCaptured: (UIImage) -> Void
+    var onCaptured: (UIImage?, URL?) -> Void // Review 経由で渡すため、型を変更
     var onDismiss: () -> Void
     
     @StateObject private var manager: CameraSessionManager
     @State private var isFlashing = false
+    @State private var zoomFactor: Double = 1.0
+    @State private var mode: CaptureMode = .photo
+    @State private var showingReview = false
+    @State private var tempImage: UIImage?
+    @State private var tempVideoURL: URL?
     
-    init(position: AVCaptureDevice.Position, onCaptured: @escaping (UIImage) -> Void, onDismiss: @escaping () -> Void) {
+    init(position: AVCaptureDevice.Position, onCaptured: @escaping (UIImage?, URL?) -> Void, onDismiss: @escaping () -> Void) {
         self.position = position
         self.onCaptured = onCaptured
         self.onDismiss = onDismiss
@@ -26,33 +33,70 @@ struct GenericPhotoCaptureView: View {
                 Color.black.edgesIgnoringSafeArea(.all)
             }
             
-            // 撮影時のフラッシュ演出 (視覚的フィードバック)
             if isFlashing {
-                Color.white
-                    .edgesIgnoringSafeArea(.all)
-                    .opacity(0.8) // 不透明度を上げてより明確にする
-                    .transition(.opacity)
+                Color.white.edgesIgnoringSafeArea(.all).opacity(0.8).transition(.opacity)
             }
             
             VStack {
                 HStack {
                     Spacer()
                     Button("キャンセル") { onDismiss() }
-                        .padding().background(.ultraThinMaterial).cornerRadius(10)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(.white)
+                        .shadow(radius: 2)
+                        .frame(minWidth: 180, minHeight: 70)
+                        .background(Color.clear) // ヒットエリアを確保しつつ透明に
+                        .contentShape(Rectangle())
                 }
-                .padding()
+                .padding(.top, 40) // 少し上に移動
+                .padding(.leading)
+                .padding(.trailing, 5) // さらに右へ寄せて配置
                 
                 Spacer()
                 
+                // --- Zoom Slider ---
+                if mode == .photo {
+                    VStack {
+                        Text("ズーム: \(String(format: "%.1fx", zoomFactor))")
+                            .font(.caption).foregroundColor(.white).shadow(radius: 2)
+                        Slider(value: $zoomFactor, in: 1...5.0, step: 0.1)
+                            .accentColor(.white)
+                            .padding(.horizontal, 40)
+                            .onChange(of: zoomFactor) { newValue in
+                                manager.setZoom(factor: CGFloat(newValue))
+                            }
+                    }
+                    .padding(.bottom, 20)
+                }
+                
                 HStack {
                     Spacer()
-                    VStack(spacing: 10) {
-                        Button(action: takePhoto) {
-                            Image(systemName: "camera.shutter.button.fill")
-                                .font(.system(size: 40)).foregroundColor(.white)
-                                .padding(12).background(Color.black.opacity(0.5)).clipShape(Circle())
+                    VStack(spacing: 15) {
+                        // Mode Switcher
+                        Picker("Mode", selection: $mode) {
+                            Text("写真").tag(CaptureMode.photo)
+                            Text("動画").tag(CaptureMode.video)
                         }
-                        Text("シャッターを押して撮影し、次へ進んでください")
+                        .pickerStyle(.segmented)
+                        .frame(width: 150)
+                        .padding(.bottom, 10)
+
+                        // Capture Button
+                        Button(action: {
+                            if mode == .photo { takePhoto() } else { toggleVideo() }
+                        }) {
+                            ZStack {
+                                if mode == .video && manager.isRecording {
+                                    Circle().fill(Color.red).frame(width: 30, height: 30)
+                                } else {
+                                    Image(systemName: mode == .photo ? "camera.shutter.button.fill" : "record.circle")
+                                        .font(.system(size: 40)).foregroundColor(.white)
+                                        .padding(12).background(Color.black.opacity(0.5)).clipShape(Circle())
+                                }
+                            }
+                        }
+                        
+                        Text(mode == .photo ? "シャッターを押して撮影してください" : (manager.isRecording ? "停止して保存します" : "録画ボタンを押して開始してください"))
                             .font(.caption)
                             .foregroundColor(.white)
                             .shadow(radius: 2)
@@ -64,41 +108,55 @@ struct GenericPhotoCaptureView: View {
             }
         }
         .onAppear {
+            setupCallbacks()
             manager.start()
-            manager.onImageCaptured = { img in
-                if let img = img {
-                    print("✅ [GenericPhotoCaptureView] Photo captured successfully. Calling onCaptured.")
-                    DispatchQueue.main.async {
-                        onCaptured(img)
-                    }
-                } else {
-                    print("❌ [GenericPhotoCaptureView] Photo capture failed (nil image).")
-                }
+        }
+
+        .sheet(isPresented: $showingReview) {
+            MediaReviewSheet(image: tempImage, videoURL: tempVideoURL, onAccept: { img, url in
+                showingReview = false
+                onCaptured(img, url)
+            }, onDiscard: {
+                showingReview = false
+                // clear temps if needed
+            })
+        }
+    }
+    
+    private func setupCallbacks() {
+        manager.onImageCaptured = { img in
+            DispatchQueue.main.async {
+                self.tempImage = img
+                self.tempVideoURL = nil
+                self.showingReview = true
+            }
+        }
+        manager.onVideoCaptured = { url in
+            DispatchQueue.main.async {
+                self.tempVideoURL = url
+                self.tempImage = nil
+                self.showingReview = true
             }
         }
     }
     
     private func takePhoto() {
-        print("📸 [GenericPhotoCaptureView] Shutter pressed! Triggering feedback...")
-        
-        // 1. 触覚フィードバック (タプティック) - より確実に動作するよう設定
         let generator = UIImpactFeedbackGenerator(style: .heavy)
         generator.prepare()
         generator.impactOccurred()
-        
-        // 2. シャッター音の再生
         AudioServicesPlaySystemSound(1108)
-        
-        // 3. 視覚的なフラッシュ演出 - アニメーションをより明確に
-        withAnimation(.easeInOut(duration: 0.05)) {
-            isFlashing = true
-        }
+        withAnimation(.easeInOut(duration: 0.05)) { isFlashing = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            withAnimation(.easeInOut(duration: 0.1)) {
-                isFlashing = false
-            }
+            withAnimation(.easeInOut(duration: 0.1)) { isFlashing = false }
         }
-        
-        manager.capture()
+        manager.capturePhoto()
+    }
+    
+    private func toggleVideo() {
+        if manager.isRecording {
+            manager.stopRecording()
+        } else {
+            manager.startRecording()
+        }
     }
 }

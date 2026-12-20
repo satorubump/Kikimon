@@ -8,12 +8,14 @@ struct ContentView: View {
     @ObservedObject private var captureService = CaptureService.shared
     
     enum ActiveView: Identifiable {
-        case selfie, memorial, backgroundCapture
+        case selfie, memorial, backgroundCapture, scenicCapture, aiConcierge
         var id: Int {
             switch self {
             case .selfie: return 0
             case .memorial: return 1
             case .backgroundCapture: return 2
+            case .scenicCapture: return 3
+            case .aiConcierge: return 4
             }
         }
     }
@@ -21,9 +23,13 @@ struct ContentView: View {
     
     var body: some View {
         ZStack {
-            // Base AR View
-            RealityARView()
-                .edgesIgnoringSafeArea(.all)
+            // カメラ画面（自撮り・名所撮影）が開いている間は、リソース競合を防ぐためRealityARView自体を破棄する
+            if activeView != .selfie && activeView != .backgroundCapture && activeView != .scenicCapture {
+                RealityARView()
+                    .edgesIgnoringSafeArea(.all)
+            } else {
+                Color.black.ignoresSafeArea() // 遷移中のちらつき防止
+            }
             
             // Notification Overlay (New!)
             if let message = captureService.statusMessage {
@@ -100,13 +106,19 @@ struct ContentView: View {
                 HStack {
                     Spacer()
                     HStack(spacing: 16) {
+                        Button(action: { activeView = .aiConcierge }) {
+                            Image(systemName: "message.fill")
+                                .font(.system(size: 24, weight: .bold))
+                                .foregroundColor(.primary)
+                                .padding(16).background(.ultraThinMaterial).clipShape(Circle())
+                        }
                         Button(action: { activeView = .memorial }) {
                             Image(systemName: "photo.on.rectangle.angled")
                                 .font(.system(size: 24, weight: .bold))
                                 .foregroundColor(.primary)
                                 .padding(16).background(.ultraThinMaterial).clipShape(Circle())
                         }
-                        Button(action: { CaptureService.shared.takePhoto() }) {
+                        Button(action: { activeView = .scenicCapture }) {
                             Image(systemName: "camera.fill")
                                 .font(.system(size: 24, weight: .bold))
                                 .foregroundColor(.primary)
@@ -207,13 +219,15 @@ struct ContentView: View {
                         .edgesIgnoringSafeArea(.all)
 
                     case .backgroundCapture:
-                        GenericPhotoCaptureView(position: .back, onCaptured: { img in
-                            print("📡 [ContentView] Received background image. Transitioning to memorial guide...")
-                            DispatchQueue.main.async {
-                                memorialManager.setBackground(img)
-                                memorialManager.currentStep = .captureSelfie
-                                activeView = .memorial
-                                print("🚀 [ContentView] State updated: currentStep = .captureSelfie, activeView = .memorial")
+                        GenericPhotoCaptureView(position: .back, onCaptured: { img, _ in
+                            if let img = img {
+                                print("📡 [ContentView] Received background image. Transitioning to memorial guide...")
+                                DispatchQueue.main.async {
+                                    memorialManager.setBackground(img)
+                                    memorialManager.currentStep = .captureSelfie
+                                    activeView = .memorial
+                                    print("🚀 [ContentView] State updated: currentStep = .captureSelfie, activeView = .memorial")
+                                }
                             }
                         }, onDismiss: {
                             print("🔌 [ContentView] Background capture dismissed.")
@@ -222,6 +236,35 @@ struct ContentView: View {
                             }
                         })
                         .edgesIgnoringSafeArea(.all)
+
+                    case .scenicCapture:
+                        GenericPhotoCaptureView(position: .back, onCaptured: { img, url in
+                            if let img = img {
+                                CaptureService.shared.saveImg(img)
+                            } else if let url = url {
+                                print("🎬 [ContentView] Scenic video captured: \(url)")
+                            }
+                            DispatchQueue.main.async {
+                                activeView = nil
+                            }
+                        }, onDismiss: {
+                            DispatchQueue.main.async {
+                                activeView = nil
+                            }
+                        })
+                        .edgesIgnoringSafeArea(.all)
+
+                    case .aiConcierge:
+                        AIConciergeView()
+                            .frame(width: 400, height: 600)
+                            .background(Color.white)
+                            .cornerRadius(20)
+                            .shadow(radius: 20)
+                            .overlay(alignment: .topTrailing) {
+                                Button(action: { activeView = nil }) {
+                                    Image(systemName: "xmark").padding().foregroundColor(.gray)
+                                }
+                            }
                     }
                 }
                 .edgesIgnoringSafeArea(.all)

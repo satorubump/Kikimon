@@ -21,9 +21,16 @@ struct SelfieCameraView: View {
                     Button("キャンセル") {
                         onDismiss()
                     }
-                    .padding().background(.ultraThinMaterial).cornerRadius(10)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundColor(.white)
+                    .shadow(radius: 2)
+                    .frame(minWidth: 180, minHeight: 70)
+                    .background(Color.clear) // ヒットエリアを確保しつつ透明に
+                    .contentShape(Rectangle())
                 }
-                .padding()
+                .padding(.top, 40) // 少し上に移動
+                .padding(.leading)
+                .padding(.trailing, 5) // さらに右へ寄せて配置
 
                 Spacer()
                 HStack {
@@ -61,6 +68,7 @@ struct SelfieCameraView: View {
                 }
             }
         }
+
     }
 }
 
