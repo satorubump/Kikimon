@@ -88,10 +88,13 @@ class CameraPreviewUIView: UIView {
     }
     
     private func setupLayer() {
+        // 既存のレイヤーを削除して、重複表示（ランダムな写真のように見える現象）を防ぐ
+        previewLayer?.removeFromSuperlayer()
+        
         guard let session = session else { return }
         let layer = AVCaptureVideoPreviewLayer(session: session)
         layer.videoGravity = .resizeAspectFill
-        // 鏡合わせにする（自撮りなので）
+        
         if let connection = layer.connection {
             connection.videoOrientation = .portrait
         }
