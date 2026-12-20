@@ -1,5 +1,6 @@
 import UIKit
 import RealityKit
+import ARKit
 import Photos
 import AudioToolbox
 import Combine
@@ -9,6 +10,13 @@ class CaptureService: ObservableObject {
     @Published var statusMessage: String?
     weak var currentARView: ARView?
     private init() {}
+
+    func stopARSession() {
+        if let arView = currentARView {
+            arView.session.pause()
+            currentARView = nil
+        }
+    }
     
     func takePhoto() {
         guard let arView = currentARView else { return }

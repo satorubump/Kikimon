@@ -9,8 +9,6 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     @Published var movieOutput: AVCaptureMovieFileOutput?
     @Published var isRecording = false
     
-    private var device: AVCaptureDevice? // デバイスを保持して効率的に設定を変更できるようにする
-    
     var onImageCaptured: ((UIImage?) -> Void)?
     var onVideoCaptured: ((URL) -> Void)?
     let position: AVCaptureDevice.Position
@@ -30,8 +28,8 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
             print("❌ [CameraSessionManager] Camera not found at position \(position == .front ? "FRONT" : "BACK")")
             return
         }
-        self.device = device // 保持
         
+        session.beginConfiguration() // 明示的に設定開始
         do {
             // フォーカス・露出等の基本設定を適用
             try configureDevice(device)
@@ -40,6 +38,9 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
             if session.canAddInput(input) {
                 session.addInput(input)
             }
+            
+            // 入力を追加した後にプリセットを設定することで、デバイスとの整合性を高める
+            session.sessionPreset = .photo 
             
             let photoOutput = AVCapturePhotoOutput()
             if session.canAddOutput(photoOutput) {
@@ -53,8 +54,9 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
                 self.movieOutput = movieOutput
             }
             
-            session.commitConfiguration()
+            session.commitConfiguration() // 全設定をまとめて確定
         } catch {
+            session.commitConfiguration()
             print("❌ [CameraSessionManager] Setup error: \(error)")
         }
     }
@@ -82,7 +84,26 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     
     func start() {
         DispatchQueue.global(qos: .userInitiated).async {
+            // 1. セッション開始
             self.session?.startRunning()
+            
+            // 2. 【重要】ハードウェアを強制的にリセットさせるための「プリセット・キック」
+            // ARKitが掴んでいたフォーマットを上書きして解放させるため、わざと設定を変更する
+            if let session = self.session {
+                session.beginConfiguration()
+                session.sessionPreset = .medium // 一時的に低解像度に下げてロックを外す
+                session.commitConfiguration()
+                
+                session.beginConfiguration()
+                session.sessionPreset = .photo  // 本来のプリセットに戻す
+                session.commitConfiguration()
+            }
+            
+            // 3. ハードウェアが安定するまで待機
+            Thread.sleep(forTimeInterval: 0.5)
+            
+            // 4. 初期ズーム設定（リトライ付きで実行）
+            self.setZoomWithRetry(factor: 1.0, attempts: 3)
         }
     }
 
@@ -140,14 +161,43 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     }
     
     func setZoom(factor: CGFloat) {
-        guard let device = self.device else { return }
-        do {
-            try device.lockForConfiguration()
-            let clampedFactor = max(1.0, min(factor, device.activeFormat.videoMaxZoomFactor))
-            device.videoZoomFactor = clampedFactor
-            device.unlockForConfiguration()
-        } catch {
-            print("❌ [CameraSessionManager] Zoom error: \(error)")
+        setZoomWithRetry(factor: factor, attempts: 1)
+    }
+
+    private func setZoomWithRetry(factor: CGFloat, attempts: Int) {
+        guard let input = session?.inputs.first as? AVCaptureDeviceInput else {
+            print("❌ [CameraSessionManager] Could not retrieve active device from session inputs")
+            return
         }
+        let device = input.device
+        
+        for i in 1...attempts {
+            do {
+                try device.lockForConfiguration()
+                
+                var minZ = device.minAvailableVideoZoomFactor
+                var maxZ = device.maxAvailableVideoZoomFactor
+                if maxZ <= 1.0 {
+                    minZ = 1.0; maxZ = 5.0
+                }
+                let clampedFactor = max(minZ, min(factor, maxZ))
+                
+                device.videoZoomFactor = clampedFactor
+                let appliedZoom = device.videoZoomFactor
+                device.unlockForConfiguration()
+                
+                if abs(appliedZoom - clampedFactor) <= 0.01 {
+                    print("✅ [CameraSessionManager] Zoom applied on attempt \(i): \(appliedZoom)")
+                    return
+                } else {
+                    print("⚠️ [CameraSessionManager] Attempt \(i): Value mismatch! Set: \(clampedFactor), Actual: \(appliedZoom). Retrying...")
+                    Thread.sleep(forTimeInterval: 0.05)
+                }
+            } catch {
+                device.unlockForConfiguration()
+                print("❌ [CameraSessionManager] Zoom error on attempt \(i): \(error)")
+            }
+        }
+        print("❌ [CameraSessionManager] Failed to set zoom after \(attempts) attempts.")
     }
 }

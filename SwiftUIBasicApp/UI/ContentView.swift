@@ -20,6 +20,7 @@ struct ContentView: View {
         }
     }
     @State private var activeView: ActiveView?
+    @State private var isTransitioning = false
     
     var body: some View {
         ZStack {
@@ -112,13 +113,17 @@ struct ContentView: View {
                                 .foregroundColor(.primary)
                                 .padding(16).background(.ultraThinMaterial).clipShape(Circle())
                         }
-                        Button(action: { activeView = .memorial }) {
+                        Button(action: { 
+                            transitionToCamera(view: .memorial) 
+                        }) {
                             Image(systemName: "photo.on.rectangle.angled")
                                 .font(.system(size: 24, weight: .bold))
                                 .foregroundColor(.primary)
                                 .padding(16).background(.ultraThinMaterial).clipShape(Circle())
                         }
-                        Button(action: { activeView = .scenicCapture }) {
+                        Button(action: { 
+                            transitionToCamera(view: .scenicCapture) 
+                        }) {
                             Image(systemName: "camera.fill")
                                 .font(.system(size: 24, weight: .bold))
                                 .foregroundColor(.primary)
@@ -231,7 +236,8 @@ struct ContentView: View {
                             }
                         }, onDismiss: {
                             print("🔌 [ContentView] Background capture dismissed.")
-                            DispatchQueue.main.async {
+                            // ARに戻る前に少し時間を空けることでリソース競合を防ぐ
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                                 activeView = nil
                             }
                         })
@@ -244,11 +250,12 @@ struct ContentView: View {
                             } else if let url = url {
                                 print("🎬 [ContentView] Scenic video captured: \(url)")
                             }
-                            DispatchQueue.main.async {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                                 activeView = nil
                             }
                         }, onDismiss: {
-                            DispatchQueue.main.async {
+                            // ARに戻る前に少し時間を空けることでリソース競合を防ぐ
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                                 activeView = nil
                             }
                         })
@@ -288,6 +295,22 @@ struct InfoRow: View {
                 .fontWeight(.medium)
                 .foregroundColor(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+extension ContentView {
+    private func transitionToCamera(view: ActiveView) {
+        guard !isTransitioning else { return }
+        isTransitioning = true
+        
+        // 1. ARセッションを明示的に停止させる (リソース競合を防ぐ)
+        CaptureService.shared.stopARSession()
+        
+        // 2. 少し待機してハードウェアの切り替え時間を設ける (Claudeのアドバイス)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            self.activeView = view
+            self.isTransitioning = false
         }
     }
 }
