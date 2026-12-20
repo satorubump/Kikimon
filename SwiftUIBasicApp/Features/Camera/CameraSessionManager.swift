@@ -8,6 +8,9 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     @Published var photoOutput: AVCapturePhotoOutput?
     @Published var movieOutput: AVCaptureMovieFileOutput?
     @Published var isRecording = false
+    @Published var minZoom: CGFloat = 1.0
+    @Published var maxZoom: CGFloat = 5.0
+    @Published var zoomSwitchFactors: [CGFloat] = []
     
     var onImageCaptured: ((UIImage?) -> Void)?
     var onVideoCaptured: ((URL) -> Void)?
@@ -23,20 +26,37 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
         let session = AVCaptureSession()
         self.session = session
         
-        // DiscoverySessionを使用して、ズーム可能で最適なデバイスを自動的に選別する
-        let sessionTypes: [AVCaptureDevice.DeviceType] = [.builtInWideAngleCamera, .builtInTripleCamera, .builtInDualCamera]
-        let discoverySession = AVCaptureDevice.DiscoverySession(
-            deviceTypes: sessionTypes,
-            mediaType: .video,
-            position: position
-        )
+        // デバイスの優先順位を定義（超広角を含む仮想デバイスを最優先）
+        let preferredTypes: [AVCaptureDevice.DeviceType] = [
+            .builtInTripleCamera,      // 超広角 + 広角 + 望遠
+            .builtInDualWideCamera,    // 超広角 + 広角
+            .builtInDualCamera,        // 広角 + 望遠
+            .builtInWideAngleCamera    // 単眼（広角）
+        ]
         
-        // ズームが可能で、かつ最も性能の高いデバイスを優先的に選択
-        guard let device = discoverySession.devices.first(where: { $0.maxAvailableVideoZoomFactor > 1.0 }) ?? 
-                            discoverySession.devices.first else {
+        var selectedDevice: AVCaptureDevice?
+        
+        // 優先度の高い順にデバイスが存在するか確認し、最初に見つかったものを採用する
+        for type in preferredTypes {
+            let discoverySession = AVCaptureDevice.DiscoverySession(
+                deviceTypes: [type],
+                mediaType: .video,
+                position: position
+            )
+            if let device = discoverySession.devices.first {
+                selectedDevice = device
+                break
+            }
+        }
+        
+        guard let device = selectedDevice else {
             print("❌ [CameraSessionManager] No suitable camera found at position \(position == .front ? "FRONT" : "BACK")")
             return
         }
+        
+        self.minZoom = device.minAvailableVideoZoomFactor
+        self.maxZoom = min(device.maxAvailableVideoZoomFactor, 10.0) // Cap at 10x for usability
+        self.zoomSwitchFactors = device.virtualDeviceSwitchOverVideoZoomFactors.map { CGFloat(truncating: $0) }
         
         session.beginConfiguration() // 明示的に設定開始
         do {
@@ -166,6 +186,16 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
         onVideoCaptured?(fileURL)
     }
     
+    func getDisplayZoom(for factor: CGFloat) -> String {
+        guard let firstSwitch = zoomSwitchFactors.first else {
+            return String(format: "%.1fx", factor)
+        }
+        // On modern iPhones with virtual devices, the first switch (Main lens) is typically 2.0.
+        // API 1.0 -> 0.5x, API 2.0 -> 1.0x.
+        let userZoom = factor / firstSwitch
+        return String(format: "%.1fx", userZoom)
+    }
+
     func setZoom(factor: CGFloat) {
         guard let session = self.session else {
             print("❌ [CameraSessionManager] No session")
