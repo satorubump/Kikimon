@@ -121,7 +121,7 @@ class CameraPreviewUIView: UIView {
             let target = baseZoom * g.scale
             // ズーム範囲の制限
             let clamped = min(max(target, device.minAvailableVideoZoomFactor),
-                              min(device.maxAvailableVideoZoomFactor, 10.0))
+                              device.maxAvailableVideoZoomFactor)
             
             // 直接デバイスを操作するのではなく、コールバックを通じてマネージャーに通知する
             // これにより、UI（スライダー）との同期が可能になる

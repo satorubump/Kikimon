@@ -11,7 +11,7 @@ struct GenericPhotoCaptureView: View {
     
     @StateObject private var manager: CameraSessionManager
     @State private var isFlashing = false
-    @State private var zoomFactor: Double = 1.0
+    @State private var zoomFactor: CGFloat = 1.0
     @State private var mode: CaptureMode = .photo
     @State private var showingReview = false
     @State private var tempImage: UIImage?
@@ -28,8 +28,9 @@ struct GenericPhotoCaptureView: View {
         ZStack {
             if let session = manager.session {
                 CameraPreview(session: session, onZoomChanged: { newZoom in
-                    zoomFactor = Double(newZoom)
-                    manager.setZoom(factor: newZoom)
+                    let clampedZoom = max(manager.minZoom, min(newZoom, manager.maxZoom))
+                    zoomFactor = clampedZoom
+                    manager.setZoom(factor: clampedZoom)
                 })
                     .edgesIgnoringSafeArea(.all)
             } else {
@@ -60,45 +61,24 @@ struct GenericPhotoCaptureView: View {
                 // --- Zoom Slider ---
                 if mode == .photo {
                     VStack {
-                        HStack(spacing: 15) {
-                            Text("ズーム: \(manager.getDisplayZoom(for: CGFloat(zoomFactor)))")
-                                .font(.caption).foregroundColor(.white).shadow(radius: 2)
+                        VStack(spacing: 10) {
+                            Text("ズーム: \(manager.getDisplayZoom(for: zoomFactor))")
+                                .font(.system(size: 14, weight: .medium)).foregroundColor(.white).shadow(radius: 2)
                             
                             // Quick Zoom Buttons
-                            if manager.zoomSwitchFactors.count >= 1 {
-                                Button("0.5x") {
-                                    zoomFactor = Double(manager.minZoom)
-                                    manager.setZoom(factor: manager.minZoom)
+                            HStack(spacing: 15) {
+                                ForEach(manager.suggestedDisplayFactors, id: \.self) { factor in
+                                    quickZoomButton(for: factor)
                                 }
-                                .font(.system(size: 12, weight: .bold)).foregroundColor(.white)
-                                .padding(6).background(Color.black.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 5))
-                                
-                                Button("1x") {
-                                    let val = manager.zoomSwitchFactors[0]
-                                    zoomFactor = Double(val)
-                                    manager.setZoom(factor: val)
-                                }
-                                .font(.system(size: 12, weight: .bold)).foregroundColor(.white)
-                                .padding(6).background(Color.black.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 5))
-                            }
-                            
-                            if manager.zoomSwitchFactors.count >= 2 {
-                                Button("3x") {
-                                    let val = manager.zoomSwitchFactors[1]
-                                    zoomFactor = Double(val)
-                                    manager.setZoom(factor: val)
-                                }
-                                .font(.system(size: 12, weight: .bold)).foregroundColor(.white)
-                                .padding(6).background(Color.black.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 5))
                             }
                         }
                         .padding(.bottom, 5)
                         
-                        Slider(value: $zoomFactor, in: Double(manager.minZoom)...Double(manager.maxZoom), step: 0.1)
+                        Slider(value: $zoomFactor, in: manager.minZoom...manager.maxZoom, step: 0.1)
                             .accentColor(.white)
                             .padding(.horizontal, 40)
                             .onChange(of: zoomFactor) { newValue in
-                                manager.setZoom(factor: CGFloat(newValue))
+                                manager.setZoom(factor: newValue)
                             }
                     }
                     .padding(.bottom, 20)
@@ -159,6 +139,35 @@ struct GenericPhotoCaptureView: View {
         }
     }
     
+    private func quickZoomButton(for factor: CGFloat) -> some View {
+        let base = Double(manager.zoomSwitchFactors.first ?? 1.0)
+        let currentDisplayZoom = zoomFactor / base
+        let isSelected = abs(currentDisplayZoom - Double(factor)) < 0.1
+        
+        let label: String
+        if factor == 1.0 {
+            label = isSelected ? "1x" : "1"
+        } else if factor == 0.5 {
+            label = isSelected ? ".5x" : ".5"
+        } else {
+            label = isSelected ? "\(Int(factor))x" : "\(Int(factor))"
+        }
+        
+        return Button(action: {
+            let internalVal = Double(factor) * base
+            zoomFactor = internalVal
+            manager.setZoom(factor: CGFloat(internalVal))
+        }) {
+            Text(label)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundColor(isSelected ? .yellow : .white)
+                .shadow(radius: 2)
+                .padding(.vertical, 10)
+                .padding(.horizontal, 14)
+                .contentShape(Rectangle())
+        }
+    }
+
     private func setupCallbacks() {
         manager.onImageCaptured = { img in
             DispatchQueue.main.async {

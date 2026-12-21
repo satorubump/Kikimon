@@ -9,8 +9,14 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     @Published var movieOutput: AVCaptureMovieFileOutput?
     @Published var isRecording = false
     @Published var minZoom: CGFloat = 1.0
-    @Published var maxZoom: CGFloat = 5.0
+    @Published var maxZoom: CGFloat = 8.0
     @Published var zoomSwitchFactors: [CGFloat] = []
+    
+    var suggestedDisplayFactors: [CGFloat] {
+        let base = zoomSwitchFactors.first ?? 1.0
+        let allPossible: [CGFloat] = [0.5, 1.0, 2.0, 4.0, 8.0]
+        return allPossible.filter { $0 * base <= maxZoom }
+    }
     
     var onImageCaptured: ((UIImage?) -> Void)?
     var onVideoCaptured: ((URL) -> Void)?
@@ -26,17 +32,14 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
         let session = AVCaptureSession()
         self.session = session
         
-        // デバイスの優先順位を定義（超広角を含む仮想デバイスを最優先）
         let preferredTypes: [AVCaptureDevice.DeviceType] = [
-            .builtInTripleCamera,      // 超広角 + 広角 + 望遠
-            .builtInDualWideCamera,    // 超広角 + 広角
-            .builtInDualCamera,        // 広角 + 望遠
-            .builtInWideAngleCamera    // 単眼（広角）
+            .builtInTripleCamera,
+            .builtInDualWideCamera,
+            .builtInDualCamera,
+            .builtInWideAngleCamera
         ]
         
         var selectedDevice: AVCaptureDevice?
-        
-        // 優先度の高い順にデバイスが存在するか確認し、最初に見つかったものを採用する
         for type in preferredTypes {
             let discoverySession = AVCaptureDevice.DiscoverySession(
                 deviceTypes: [type],
@@ -49,43 +52,32 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
             }
         }
         
-        guard let device = selectedDevice else {
-            print("❌ [CameraSessionManager] No suitable camera found at position \(position == .front ? "FRONT" : "BACK")")
-            return
-        }
+        guard let device = selectedDevice else { return }
         
         self.minZoom = device.minAvailableVideoZoomFactor
-        self.maxZoom = min(device.maxAvailableVideoZoomFactor, 10.0) // Cap at 10x for usability
+        self.maxZoom = min(device.maxAvailableVideoZoomFactor, 10.0)
         self.zoomSwitchFactors = device.virtualDeviceSwitchOverVideoZoomFactors.map { CGFloat(truncating: $0) }
         
-        session.beginConfiguration() // 明示的に設定開始
+        session.beginConfiguration()
         do {
             let input = try AVCaptureDeviceInput(device: device)
             if session.canAddInput(input) {
                 session.addInput(input)
             }
-            
-            // setup内でのフォーカス設定を削除し、start()後の安定したタイミングに移動します
-            
-            // 入力を追加した後にプリセットを設定することで、デバイスとの整合性を高める
             session.sessionPreset = .photo 
-            
             let photoOutput = AVCapturePhotoOutput()
             if session.canAddOutput(photoOutput) {
                 session.addOutput(photoOutput)
                 self.photoOutput = photoOutput
             }
-            
             let movieOutput = AVCaptureMovieFileOutput()
             if session.canAddOutput(movieOutput) {
                 session.addOutput(movieOutput)
                 self.movieOutput = movieOutput
             }
-            
-            session.commitConfiguration() // 全設定をまとめて確定
+            session.commitConfiguration()
         } catch {
             session.commitConfiguration()
-            print("❌ [CameraSessionManager] Setup error: \(error)")
         }
     }
     
@@ -94,20 +86,28 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
             // 1. セッション開始
             self.session?.startRunning()
             
-            // 2. ハードウェア設定をシンプルに適用 (プリセット・キックを排除し安定性を優先)
+            // ズーム係数の同期 (セッション開始後の最新の状態を反映)
             if let input = self.session?.inputs.first as? AVCaptureDeviceInput {
                 let device = input.device
-                print("🔍 [CameraSessionManager] Starting with: \(device.localizedName) (Range: \(device.minAvailableVideoZoomFactor)-\(device.maxAvailableVideoZoomFactor))")
-                
+                let factors = device.virtualDeviceSwitchOverVideoZoomFactors.map { CGFloat(truncating: $0) }
+                DispatchQueue.main.async {
+                    self.zoomSwitchFactors = factors
+                }
+            }
+            
+            // 2. 光学ズーム範囲のセットアップ
+            self.setupZoomRange()
+            
+            // 3. ハードウェア設定
+            if let input = self.session?.inputs.first as? AVCaptureDeviceInput {
+                let device = input.device
                 do {
                     try device.lockForConfiguration()
                     if device.isFocusModeSupported(.continuousAutoFocus) {
                         device.focusMode = .continuousAutoFocus
-                        print("✅ [CameraSessionManager] Focus mode: continuousAutoFocus")
                     }
                     if device.isExposureModeSupported(.continuousAutoExposure) {
                         device.exposureMode = .continuousAutoExposure
-                        print("✅ [CameraSessionManager] Exposure mode: continuousAutoExposure")
                     }
                     device.unlockForConfiguration()
                 } catch {
@@ -115,9 +115,26 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
                 }
             }
             
-            // 3. 初期ズーム設定 (動作確認のため、1.0に固定)
+            // 4. 初期ズーム設定
             self.setZoom(factor: 1.0)
-            print("✅ [CameraSessionManager] Initial zoom set to 1.0")
+        }
+    }
+
+    /// 光学ズーム上限を計算し、ズーム範囲を確定させる
+    private func setupZoomRange() {
+        guard let input = self.session?.inputs.first as? AVCaptureDeviceInput else { return }
+        let device = input.device
+        
+        let minZoom = device.minAvailableVideoZoomFactor
+        let hardwareMax = device.maxAvailableVideoZoomFactor
+        let baseZoom = device.virtualDeviceSwitchOverVideoZoomFactors.first.map { CGFloat(truncating: $0) } ?? 1.0
+        let targetInternalMax = 8.0 * baseZoom
+        let opticalMax = device.opticalMaxZoomFactor
+        let finalMax = min(max(opticalMax, targetInternalMax), hardwareMax)
+        
+        DispatchQueue.main.async {
+            self.minZoom = minZoom
+            self.maxZoom = finalMax
         }
     }
 
@@ -140,18 +157,6 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
 
     func capturePhoto() {
         guard let output = photoOutput else { return }
-        
-        // 撮影直前のフォーカス・ズーム状態をログ出力して原因を特定する
-        if let input = session?.inputs.first as? AVCaptureDeviceInput {
-            let device = input.device
-            print("📸 [CaptureSessionManager] Pre-capture diagnostics:")
-            print(" - Focus Mode: \(device.focusMode.rawValue)")
-            print(" - Is Adjusting Focus: \(device.isAdjustingFocus)")
-            print(" - Lens Position: \(device.lensPosition)")
-            print(" - Zoom Factor: \(device.videoZoomFactor)")
-            print(" - Active Format: \(device.activeFormat)")
-        }
-
         let settings = AVCapturePhotoSettings()
         output.capturePhoto(with: settings, delegate: self)
     }
@@ -187,46 +192,43 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     }
     
     func getDisplayZoom(for factor: CGFloat) -> String {
-        guard let firstSwitch = zoomSwitchFactors.first else {
-            return String(format: "%.1fx", factor)
-        }
-        // On modern iPhones with virtual devices, the first switch (Main lens) is typically 2.0.
-        // API 1.0 -> 0.5x, API 2.0 -> 1.0x.
-        let userZoom = factor / firstSwitch
-        return String(format: "%.1fx", userZoom)
+        let base = zoomSwitchFactors.first ?? 1.0
+        
+
+        let userZoom = factor / base
+        let roundedZoom = (userZoom * 10).rounded() / 10.0
+        return String(format: "%.1fx", roundedZoom)
     }
 
     func setZoom(factor: CGFloat) {
-        guard let session = self.session else {
-            print("❌ [CameraSessionManager] No session")
-            return
+        DispatchQueue.global(qos: .userInitiated).async {
+            guard let input = self.session?.inputs.first as? AVCaptureDeviceInput else { return }
+            let device = input.device
+            let clamped = max(self.minZoom, min(factor, self.maxZoom))
+            do {
+                try device.lockForConfiguration()
+                device.videoZoomFactor = clamped
+                device.unlockForConfiguration()
+            } catch {
+                // Silent error
+            }
         }
-        
-        print("🔍 [CameraSessionManager] Zoom Request: \(factor) | Session Running: \(session.isRunning)")
-        
-        guard let input = session.inputs.first as? AVCaptureDeviceInput else {
-            print("❌ [CameraSessionManager] No active device for zoom")
-            return
+    }
+}
+
+extension AVCaptureDevice {
+    /// 光学ズームの上限(デバイスのzoomFactor基準)
+    var opticalMaxZoomFactor: CGFloat {
+        let formatMax = activeFormat.videoMaxZoomFactor
+        let upscale = activeFormat.videoZoomFactorUpscaleThreshold
+
+        // 仮想デバイス(複数レンズ)の場合
+        if let lastSwitch = virtualDeviceSwitchOverVideoZoomFactors.last {
+            let teleStart = CGFloat(truncating: lastSwitch)
+            // 望遠レンズ等倍から、アップスケール開始までが光学範囲
+            return min(max(upscale, teleStart), formatMax)
         }
-        let device = input.device
-        
-        do {
-            try device.lockForConfiguration()
-            
-            let minZ = device.minAvailableVideoZoomFactor
-            let maxZ = device.maxAvailableVideoZoomFactor
-            
-            // Rangeが 1.0-1.0 の場合、ハードウェアがまだ準備できていない可能性があるため
-            // 範囲チェックをバイパスして値を設定し、強制的に適用させる
-            let targetZoom = (maxZ <= 1.0) ? factor : max(minZ, min(factor, maxZ))
-            
-            device.videoZoomFactor = targetZoom
-            
-            print("🔍 [CameraSessionManager] Zoom: \(factor) -> Applied: \(device.videoZoomFactor) (Range: \(minZ)-\(maxZ))")
-            
-            device.unlockForConfiguration()
-        } catch {
-            print("❌ [CameraSessionManager] Zoom lock error: \(error)")
-        }
+        // 単眼の場合
+        return min(max(upscale, 1.0), formatMax)
     }
 }
