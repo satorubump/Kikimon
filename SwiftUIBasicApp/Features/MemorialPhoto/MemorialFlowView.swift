@@ -74,6 +74,12 @@ struct MemorialFlowView: View {
                     
                     VStack(spacing: 15) {
                         HStack {
+                            Button("キャンセル") {
+                                manager.reset()
+                                onDismiss()
+                            }
+                            .padding(.horizontal)
+                            
                             Button("もう一度") {
                                 manager.reset()
                                 manager.currentStep = .idle
@@ -82,6 +88,7 @@ struct MemorialFlowView: View {
                             
                             Button("保存して閉じる") {
                                 manager.saveResult()
+                                manager.reset()
                                 onDismiss()
                             }
                             .buttonStyle(.borderedProminent)
