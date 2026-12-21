@@ -27,7 +27,10 @@ struct GenericPhotoCaptureView: View {
     var body: some View {
         ZStack {
             if let session = manager.session {
-                CameraPreview(session: session)
+                CameraPreview(session: session, onZoomChanged: { newZoom in
+                    zoomFactor = Double(newZoom)
+                    manager.setZoom(factor: newZoom)
+                })
                     .edgesIgnoringSafeArea(.all)
             } else {
                 Color.black.edgesIgnoringSafeArea(.all)
@@ -57,9 +60,41 @@ struct GenericPhotoCaptureView: View {
                 // --- Zoom Slider ---
                 if mode == .photo {
                     VStack {
-                        Text("ズーム: \(String(format: "%.1fx", zoomFactor))")
-                            .font(.caption).foregroundColor(.white).shadow(radius: 2)
-                        Slider(value: $zoomFactor, in: 1...5.0, step: 0.1)
+                        HStack(spacing: 15) {
+                            Text("ズーム: \(manager.getDisplayZoom(for: CGFloat(zoomFactor)))")
+                                .font(.caption).foregroundColor(.white).shadow(radius: 2)
+                            
+                            // Quick Zoom Buttons
+                            if manager.zoomSwitchFactors.count >= 1 {
+                                Button("0.5x") {
+                                    zoomFactor = Double(manager.minZoom)
+                                    manager.setZoom(factor: manager.minZoom)
+                                }
+                                .font(.system(size: 12, weight: .bold)).foregroundColor(.white)
+                                .padding(6).background(Color.black.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 5))
+                                
+                                Button("1x") {
+                                    let val = manager.zoomSwitchFactors[0]
+                                    zoomFactor = Double(val)
+                                    manager.setZoom(factor: val)
+                                }
+                                .font(.system(size: 12, weight: .bold)).foregroundColor(.white)
+                                .padding(6).background(Color.black.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 5))
+                            }
+                            
+                            if manager.zoomSwitchFactors.count >= 2 {
+                                Button("3x") {
+                                    let val = manager.zoomSwitchFactors[1]
+                                    zoomFactor = Double(val)
+                                    manager.setZoom(factor: val)
+                                }
+                                .font(.system(size: 12, weight: .bold)).foregroundColor(.white)
+                                .padding(6).background(Color.black.opacity(0.5)).clipShape(RoundedRectangle(cornerRadius: 5))
+                            }
+                        }
+                        .padding(.bottom, 5)
+                        
+                        Slider(value: $zoomFactor, in: Double(manager.minZoom)...Double(manager.maxZoom), step: 0.1)
                             .accentColor(.white)
                             .padding(.horizontal, 40)
                             .onChange(of: zoomFactor) { newValue in
@@ -110,6 +145,7 @@ struct GenericPhotoCaptureView: View {
         .onAppear {
             setupCallbacks()
             manager.start()
+            zoomFactor = Double(manager.minZoom)
         }
 
         .sheet(isPresented: $showingReview) {

@@ -9,7 +9,7 @@ struct SelfieCameraView: View {
     var body: some View {
         ZStack {
             if let session = manager.session {
-                CameraPreview(session: session)
+                CameraPreview(session: session, onZoomChanged: nil)
                     .edgesIgnoringSafeArea(.all)
             } else {
                 Color.black.edgesIgnoringSafeArea(.all)
@@ -80,6 +80,8 @@ class CameraPreviewUIView: UIView {
         }
     }
     
+    var onZoomChanged: ((CGFloat) -> Void)?
+    private var baseZoom: CGFloat = 1.0
     private var previewLayer: AVCaptureVideoPreviewLayer?
 
     override func layoutSubviews() {
@@ -101,19 +103,50 @@ class CameraPreviewUIView: UIView {
         self.layer.addSublayer(layer)
         layer.frame = self.bounds
         self.previewLayer = layer
+        
+        // ピンチジェスチャーの追加
+        let pinchGesture = UIPinchGestureRecognizer(target: self, action: #selector(handlePinch(_:)))
+        self.addGestureRecognizer(pinchGesture)
+    }
+    
+    @objc func handlePinch(_ g: UIPinchGestureRecognizer) {
+        guard let session = session,
+              let input = session.inputs.first as? AVCaptureDeviceInput else { return }
+        let device = input.device
+        
+        switch g.state {
+        case .began:
+            baseZoom = device.videoZoomFactor
+        case .changed:
+            let target = baseZoom * g.scale
+            // ズーム範囲の制限
+            let clamped = min(max(target, device.minAvailableVideoZoomFactor),
+                              min(device.maxAvailableVideoZoomFactor, 10.0))
+            
+            // 直接デバイスを操作するのではなく、コールバックを通じてマネージャーに通知する
+            // これにより、UI（スライダー）との同期が可能になる
+            onZoomChanged?(clamped)
+        default: break
+        }
     }
 }
 
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
+    var onZoomChanged: ((CGFloat) -> Void)?
     
     func makeUIView(context: Context) -> UIView {
         let view = CameraPreviewUIView()
         view.session = session
+        view.onZoomChanged = onZoomChanged
         return view
     }
     
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func updateUIView(_ uiView: UIView, context: Context) {
+        if let view = uiView as? CameraPreviewUIView {
+            view.onZoomChanged = onZoomChanged
+        }
+    }
 }
 
 // 撮影完了を処理するデリゲート
