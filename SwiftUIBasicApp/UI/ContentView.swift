@@ -224,7 +224,7 @@ struct ContentView: View {
                         .edgesIgnoringSafeArea(.all)
 
                     case .backgroundCapture:
-                        GenericPhotoCaptureView(position: .back, onCaptured: { img, _ in
+                        GenericPhotoCaptureView(position: .back, enableVideo: false, onCaptured: { img, _ in
                             if let img = img {
                                 print("📡 [ContentView] Received background image. Transitioning to memorial guide...")
                                 DispatchQueue.main.async {
@@ -244,7 +244,7 @@ struct ContentView: View {
                         .edgesIgnoringSafeArea(.all)
 
                     case .scenicCapture:
-                        GenericPhotoCaptureView(position: .back, onCaptured: { img, url in
+                        GenericPhotoCaptureView(position: .back, enableVideo: true, onCaptured: { img, url in
                             if let img = img {
                                 CaptureService.shared.saveImg(img)
                             } else if let url = url {

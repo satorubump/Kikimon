@@ -6,6 +6,7 @@ struct GenericPhotoCaptureView: View {
     enum CaptureMode { case photo, video }
     
     let position: AVCaptureDevice.Position
+    let enableVideo: Bool
     var onCaptured: (UIImage?, URL?) -> Void // Review 経由で渡すため、型を変更
     var onDismiss: () -> Void
     
@@ -17,8 +18,9 @@ struct GenericPhotoCaptureView: View {
     @State private var tempImage: UIImage?
     @State private var tempVideoURL: URL?
     
-    init(position: AVCaptureDevice.Position, onCaptured: @escaping (UIImage?, URL?) -> Void, onDismiss: @escaping () -> Void) {
+    init(position: AVCaptureDevice.Position, enableVideo: Bool = true, onCaptured: @escaping (UIImage?, URL?) -> Void, onDismiss: @escaping () -> Void) {
         self.position = position
+        self.enableVideo = enableVideo
         self.onCaptured = onCaptured
         self.onDismiss = onDismiss
         _manager = StateObject(wrappedValue: CameraSessionManager(position: position))
@@ -88,13 +90,15 @@ struct GenericPhotoCaptureView: View {
                     Spacer()
                     VStack(spacing: 15) {
                         // Mode Switcher
-                        Picker("Mode", selection: $mode) {
-                            Text("写真").tag(CaptureMode.photo)
-                            Text("動画").tag(CaptureMode.video)
+                        if enableVideo {
+                            Picker("Mode", selection: $mode) {
+                                Text("写真").tag(CaptureMode.photo)
+                                Text("動画").tag(CaptureMode.video)
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(width: 150)
+                            .padding(.bottom, 10)
                         }
-                        .pickerStyle(.segmented)
-                        .frame(width: 150)
-                        .padding(.bottom, 10)
 
                         // Capture Button
                         Button(action: {
