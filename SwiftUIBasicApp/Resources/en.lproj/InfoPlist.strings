@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "This app uses the camera for AR shrine guidance and taking photos.";
+"NSPhotoLibraryAddUsageDescription" = "This app requires access to save captured photos to your photo library.";
+"NSPhotoLibraryUsageDescription" = "This app requires access to manage and save photos in your photo library.";
+"NSSpeechRecognitionUsageDescription" = "This app uses speech recognition to allow you to ask questions to the AI concierge, Omsuby.";
+"NSMicrophoneUsageDescription" = "This app uses the microphone to capture your voice for audio input.";

@@ -10,7 +10,7 @@ struct MediaReviewSheet: View {
     
     var body: some View {
         VStack(spacing: 20) {
-            Text("撮影内容の確認")
+            Text("title_review")
                 .font(.headline)
                 .padding(.top)
             
@@ -26,7 +26,7 @@ struct MediaReviewSheet: View {
                         .frame(height: 400)
                         .cornerRadius(12)
                 } else {
-                    Text("メディアを読み込めませんでした")
+                    Text("error_load_media")
                         .foregroundColor(.gray)
                 }
             }
@@ -34,7 +34,7 @@ struct MediaReviewSheet: View {
             
             HStack(spacing: 30) {
                 Button(action: onDiscard) {
-                    Text("撮り直し")
+                    Text("btn_retake")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundColor(.red)
                         .padding()

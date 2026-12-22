@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "神社ガイドのAR機能および写真撮影のためにカメラを使用します。";
+"NSPhotoLibraryAddUsageDescription" = "撮影した写真をアルバムに保存するためにアクセスします。";
+"NSPhotoLibraryUsageDescription" = "撮影した写真をアルバムに保存し、管理するためにアクセスします。";
+"NSSpeechRecognitionUsageDescription" = "音声で質問を入力し、AIコンシェルジュ「オムスビー」と対話するために音声認識を使用します。";
+"NSMicrophoneUsageDescription" = "音声入力のためにマイクを使用してあなたの声を聴き取ります。";

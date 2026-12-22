@@ -21,7 +21,7 @@ struct SelfieCameraView: View {
             VStack {
                 HStack {
                     Spacer()
-                    Button("キャンセル") {
+                    Button("btn_cancel") {
                         onDismiss()
                     }
                     .font(.system(size: 22, weight: .bold))
@@ -49,7 +49,7 @@ struct SelfieCameraView: View {
                                 .background(Color.black.opacity(0.5))
                                 .clipShape(Circle())
                         }
-                        Text("シャッターを押して撮影し、結果を確認してください")
+                        Text("guide_shutter_selfie")
                             .font(.caption)
                             .foregroundColor(.white)
                             .shadow(radius: 2)
@@ -61,7 +61,7 @@ struct SelfieCameraView: View {
             }
         }
         .sheet(isPresented: $showingReview) {
-            MediaReviewSheet(image: tempImage, videoURL: nil, confirmButtonLabel: "採用して次へ", onAccept: { img, _ in
+            MediaReviewSheet(image: tempImage, videoURL: nil, confirmButtonLabel: String(localized: "btn_adopt_next"), onAccept: { img, _ in
                 showingReview = false
                 if let img = img {
                     CaptureService.shared.saveImg(img)
