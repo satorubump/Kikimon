@@ -22,7 +22,7 @@ struct MediaReviewSheet: View {
                         .frame(maxHeight: 400)
                         .cornerRadius(12)
                 } else if let url = videoURL {
-                    VideoPlayer(player: AVPlayer(url: url))
+                    VideoReviewPlayer(url: url)
                         .frame(height: 400)
                         .cornerRadius(12)
                 } else {
@@ -59,5 +59,25 @@ struct MediaReviewSheet: View {
         }
         .padding(.bottom, 40)
         .background(Color(.systemBackground))
+    }
+}
+
+struct VideoReviewPlayer: View {
+    let url: URL
+    @State private var player: AVPlayer
+
+    init(url: URL) {
+        self.url = url
+        self._player = State(initialValue: AVPlayer(url: url))
+    }
+
+    var body: some View {
+        VideoPlayer(player: player)
+            .onAppear {
+                player.play()
+            }
+            .onDisappear {
+                player.pause()
+            }
     }
 }
