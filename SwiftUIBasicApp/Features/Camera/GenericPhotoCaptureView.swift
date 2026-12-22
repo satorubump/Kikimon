@@ -61,30 +61,28 @@ struct GenericPhotoCaptureView: View {
                 Spacer()
                 
                 // --- Zoom Slider ---
-                if mode == .photo {
-                    VStack {
-                        VStack(spacing: 10) {
-                            Text("ズーム: \(manager.getDisplayZoom(for: zoomFactor))")
-                                .font(.system(size: 14, weight: .medium)).foregroundColor(.white).shadow(radius: 2)
-                            
-                            // Quick Zoom Buttons
-                            HStack(spacing: 15) {
-                                ForEach(manager.suggestedDisplayFactors, id: \.self) { factor in
-                                    quickZoomButton(for: factor)
-                                }
+                VStack {
+                    VStack(spacing: 10) {
+                        Text("ズーム: \(manager.getDisplayZoom(for: zoomFactor))")
+                            .font(.system(size: 14, weight: .medium)).foregroundColor(.white).shadow(radius: 2)
+                        
+                        // Quick Zoom Buttons
+                        HStack(spacing: 15) {
+                            ForEach(manager.suggestedDisplayFactors, id: \.self) { factor in
+                                quickZoomButton(for: factor)
                             }
                         }
-                        .padding(.bottom, 5)
-                        
-                        Slider(value: $zoomFactor, in: manager.minZoom...manager.maxZoom, step: 0.1)
-                            .accentColor(.white)
-                            .padding(.horizontal, 40)
-                            .onChange(of: zoomFactor) { newValue in
-                                manager.setZoom(factor: newValue)
-                            }
                     }
-                    .padding(.bottom, 20)
+                    .padding(.bottom, 5)
+                    
+                    Slider(value: $zoomFactor, in: manager.minZoom...manager.maxZoom, step: 0.1)
+                        .accentColor(.white)
+                        .padding(.horizontal, 40)
+                        .onChange(of: zoomFactor) { newValue in
+                            manager.setZoom(factor: newValue)
+                        }
                 }
+                .padding(.bottom, 20)
                 
                 HStack {
                     Spacer()
