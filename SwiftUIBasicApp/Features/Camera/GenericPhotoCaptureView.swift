@@ -136,7 +136,8 @@ struct GenericPhotoCaptureView: View {
                 onCaptured(img, url)
             }, onDiscard: {
                 showingReview = false
-                // clear temps if needed
+                self.tempImage = nil
+                self.tempVideoURL = nil
             })
         }
     }
