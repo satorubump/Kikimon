@@ -249,6 +249,7 @@ struct ContentView: View {
                                 CaptureService.shared.saveImg(img)
                             } else if let url = url {
                                 print("🎬 [ContentView] Scenic video captured: \(url)")
+                                CaptureService.shared.saveVideo(url: url)
                             }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                                 activeView = nil

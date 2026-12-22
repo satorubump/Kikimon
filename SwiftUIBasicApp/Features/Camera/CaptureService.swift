@@ -65,4 +65,22 @@ class CaptureService: ObservableObject {
             }
         }
     }
+    
+    func saveVideo(url: URL) {
+        PHPhotoLibrary.requestAuthorization { status in
+            guard status == .authorized || status == .limited else {
+                print("❌ [CaptureService] Photo library access denied.")
+                return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
+            }) { success, error in
+                if success {
+                    print("✅ [CaptureService] Video saved to library.")
+                } else if let error = error {
+                    print("❌ [CaptureService] Error saving video: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
 }
