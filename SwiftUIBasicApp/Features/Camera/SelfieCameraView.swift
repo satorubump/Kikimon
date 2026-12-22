@@ -6,6 +6,9 @@ struct SelfieCameraView: View {
     var onCaptured: ((UIImage) -> Void)? = nil
     var onDismiss: () -> Void
     
+    @State private var showingReview = false
+    @State private var tempImage: UIImage?
+    
     var body: some View {
         ZStack {
             if let session = manager.session {
@@ -57,14 +60,26 @@ struct SelfieCameraView: View {
                 .padding(30)
             }
         }
+        .sheet(isPresented: $showingReview) {
+            MediaReviewSheet(image: tempImage, videoURL: nil, onAccept: { img, _ in
+                showingReview = false
+                if let img = img {
+                    CaptureService.shared.saveImg(img)
+                    onCaptured?(img)
+                }
+            }, onDiscard: {
+                showingReview = false
+                tempImage = nil
+            })
+        }
         .onAppear {
             print("🤳 [SelfieCameraView] Appeared. Starting front camera session...")
             manager.start()
             manager.onImageCaptured = { image in
                 if let img = image {
-                    CaptureService.shared.saveImg(img)
-                    onCaptured?(img)
-                    print("✅ [SelfieCameraView] Selfie captured and sent back.")
+                    self.tempImage = img
+                    self.showingReview = true
+                    print("🤳 [SelfieCameraView] Selfie captured. Showing review...")
                 }
             }
         }
