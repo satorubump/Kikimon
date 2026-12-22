@@ -4,6 +4,7 @@ import AVKit
 struct MediaReviewSheet: View {
     let image: UIImage?
     let videoURL: URL?
+    var confirmButtonLabel: String
     var onAccept: (UIImage?, URL?) -> Void
     var onDiscard: () -> Void
     
@@ -43,7 +44,7 @@ struct MediaReviewSheet: View {
                 }
                 
                 Button(action: { onAccept(image, videoURL) }) {
-                    Text("採用して次へ")
+                    Text(confirmButtonLabel)
                         .font(.system(size: 18, weight: .bold))
                         .foregroundColor(.white)
                         .padding()
