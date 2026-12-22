@@ -61,7 +61,7 @@ struct SelfieCameraView: View {
             }
         }
         .sheet(isPresented: $showingReview) {
-            MediaReviewSheet(image: tempImage, videoURL: nil, onAccept: { img, _ in
+            MediaReviewSheet(image: tempImage, videoURL: nil, confirmButtonLabel: "採用して次へ", onAccept: { img, _ in
                 showingReview = false
                 if let img = img {
                     CaptureService.shared.saveImg(img)

@@ -7,6 +7,7 @@ struct GenericPhotoCaptureView: View {
     
     let position: AVCaptureDevice.Position
     let enableVideo: Bool
+    var confirmLabel: String
     var onCaptured: (UIImage?, URL?) -> Void // Review 経由で渡すため、型を変更
     var onDismiss: () -> Void
     
@@ -18,9 +19,10 @@ struct GenericPhotoCaptureView: View {
     @State private var tempImage: UIImage?
     @State private var tempVideoURL: URL?
     
-    init(position: AVCaptureDevice.Position, enableVideo: Bool = true, onCaptured: @escaping (UIImage?, URL?) -> Void, onDismiss: @escaping () -> Void) {
+    init(position: AVCaptureDevice.Position, enableVideo: Bool = true, confirmLabel: String = "採用して次へ", onCaptured: @escaping (UIImage?, URL?) -> Void, onDismiss: @escaping () -> Void) {
         self.position = position
         self.enableVideo = enableVideo
+        self.confirmLabel = confirmLabel
         self.onCaptured = onCaptured
         self.onDismiss = onDismiss
         _manager = StateObject(wrappedValue: CameraSessionManager(position: position))
@@ -131,7 +133,7 @@ struct GenericPhotoCaptureView: View {
         }
 
         .sheet(isPresented: $showingReview) {
-            MediaReviewSheet(image: tempImage, videoURL: tempVideoURL, onAccept: { img, url in
+            MediaReviewSheet(image: tempImage, videoURL: tempVideoURL, confirmButtonLabel: confirmLabel, onAccept: { img, url in
                 showingReview = false
                 onCaptured(img, url)
             }, onDiscard: {
