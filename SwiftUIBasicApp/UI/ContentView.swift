@@ -54,14 +54,14 @@ struct ContentView: View {
                 HStack {
                     Spacer()
                     VStack(spacing: 4) {
-                        Text("AR Shrine Guide")
+                        Text("app_title")
                             .font(.headline)
                         if let location = locationManager.lastLocation {
                             Text("Lat: \(location.coordinate.latitude, specifier: "%.4f"), Lon: \(location.coordinate.longitude, specifier: "%.4f")")
                                 .font(.caption2)
                                 .monospacedDigit()
                         } else {
-                            Text(locationManager.authorizationStatus == .denied ? "位置権限が拒否されています" : "位置情報を取得中...")
+                            Text(locationManager.authorizationStatus == .denied ? String(localized: "error_location_denied") : String(localized: "msg_location_fetching"))
                                 .font(.caption2)
                         }
                     }
@@ -161,13 +161,13 @@ struct ContentView: View {
                             Text(detected.name).font(.system(size: 34, weight: .bold)).foregroundColor(.primary).multilineTextAlignment(.center).accessibilityIdentifier("shrineName")
                             Divider().background(Color.gray.opacity(0.3))
                             VStack(spacing: 12) {
-                                InfoRow(label: "創建", value: detected.foundingYear)
-                                InfoRow(label: "御祭神", value: detected.deities.joined(separator: ", "))
-                                InfoRow(label: "御神体", value: detected.sacredObject)
+                                InfoRow(label: String(localized: "label_founding"), value: detected.foundingYear)
+                                InfoRow(label: String(localized: "label_deities"), value: detected.deities.joined(separator: ", "))
+                                InfoRow(label: String(localized: "label_sacred_object"), value: detected.sacredObject)
                             }
                             Divider().background(Color.gray.opacity(0.3)).padding(.vertical, 8)
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("由緒・エピソード").font(.headline).foregroundColor(.primary)
+                                Text("section_episode").font(.headline).foregroundColor(.primary)
                                 Text(detected.episode).font(.system(size: 18)).foregroundColor(.primary).multilineTextAlignment(.leading).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
@@ -224,7 +224,7 @@ struct ContentView: View {
                         .edgesIgnoringSafeArea(.all)
 
                     case .backgroundCapture:
-                        GenericPhotoCaptureView(position: .back, enableVideo: false, confirmLabel: "採用して次へ", onCaptured: { img, _ in
+                        GenericPhotoCaptureView(position: .back, enableVideo: false, confirmLabel: String(localized: "btn_adopt_next"), onCaptured: { img, _ in
                             if let img = img {
                                 print("📡 [ContentView] Received background image. Transitioning to memorial guide...")
                                 DispatchQueue.main.async {
@@ -244,7 +244,7 @@ struct ContentView: View {
                         .edgesIgnoringSafeArea(.all)
 
                     case .scenicCapture:
-                        GenericPhotoCaptureView(position: .back, enableVideo: true, confirmLabel: "ファイルに保存", onCaptured: { img, url in
+                        GenericPhotoCaptureView(position: .back, enableVideo: true, confirmLabel: String(localized: "btn_save_file"), onCaptured: { img, url in
                             if let img = img {
                                 CaptureService.shared.saveImg(img)
                             } else if let url = url {

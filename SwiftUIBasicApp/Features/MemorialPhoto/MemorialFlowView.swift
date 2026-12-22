@@ -8,26 +8,26 @@ struct MemorialFlowView: View {
     
     var body: some View {
         VStack(spacing: 20) {
-            Text("⛩️ 記念写真作成")
+            Text("title_memorial")
                 .font(.title)
                 .fontWeight(.bold)
             
             switch manager.currentStep {
             case .idle:
-                Text("神社と自分の写真を組み合わせて、特別な一枚を作りましょう！")
-                Button("スタート") {
+                Text("desc_memorial")
+                Button("btn_start") {
                     manager.currentStep = .captureBackground
                 }
                 .buttonStyle(.borderedProminent)
                 
             case .captureBackground:
                 VStack(spacing: 15) {
-                    Text("ステップ 1/2: 名所を撮影してください")
+                    Text("step_1_capture_bg")
                         .font(.headline)
                     Image(systemName: "camera.fill")
                         .font(.system(size: 60))
                         .foregroundColor(.gray)
-                    Button("名所を撮影する") {
+                    Button("btn_capture_scenic") {
                         onCaptureBackground()
                     }
                     .buttonStyle(.borderedProminent)
@@ -35,12 +35,12 @@ struct MemorialFlowView: View {
                 
             case .captureSelfie:
                 VStack(spacing: 15) {
-                    Text("ステップ 2/2: あなたを撮影してください")
+                    Text("step_2_capture_selfie")
                         .font(.headline)
                     Image(systemName: "person.fill")
                         .font(.system(size: 60))
                         .foregroundColor(.gray)
-                    Button("自撮りモードへ") {
+                    Button("btn_capture_selfie") {
                         onCaptureSelfie()
                     }
                     .buttonStyle(.borderedProminent)
@@ -49,7 +49,7 @@ struct MemorialFlowView: View {
             case .processing:
                 VStack(spacing: 15) {
                     ProgressView()
-                    Text("AIが人物を切り抜き、合成しています...")
+                    Text("msg_processing_ai")
                         .font(.subheadline)
                 }
                 
@@ -64,29 +64,29 @@ struct MemorialFlowView: View {
                     }
                     
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("メッセージを添えて送る")
+                        Text("label_add_message")
                             .font(.caption)
                             .foregroundColor(.gray)
-                        TextField("メッセージを入力...", text: $manager.shareMessage)
+                        TextField(String(localized: "placeholder_memorial_msg"), text: $manager.shareMessage)
                             .textFieldStyle(.roundedBorder)
                             .padding(.horizontal)
                     }
                     
                     VStack(spacing: 15) {
                         HStack {
-                            Button("キャンセル") {
+                            Button("btn_cancel") {
                                 manager.reset()
                                 onDismiss()
                             }
                             .padding(.horizontal)
                             
-                            Button("もう一度") {
+                            Button("btn_try_again") {
                                 manager.reset()
                                 manager.currentStep = .idle
                             }
                             .padding(.horizontal)
                             
-                            Button("保存して閉じる") {
+                            Button("btn_save_close") {
                                 manager.saveResult()
                                 manager.reset()
                                 onDismiss()
@@ -98,7 +98,7 @@ struct MemorialFlowView: View {
                             Button(action: {
                                 SharingService.shared.shareImage(finalImg, message: manager.shareMessage)
                             }) {
-                                Label("今すぐ友達に送る", systemImage: "square.and.arrow.up")
+                                Label("btn_share_now", systemImage: "square.and.arrow.up")
                                     .fontWeight(.medium)
                                     .foregroundColor(.white)
                             }

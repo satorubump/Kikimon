@@ -15,7 +15,7 @@ struct AIConciergeView: View {
                         .foregroundColor(.primary)
                 }
                 Spacer()
-                Text("オムスビーに聞く")
+                Text("btn_ask_omsuby")
                     .font(.headline)
                 Spacer()
                 Image(systemName: "sparkles")
@@ -66,7 +66,7 @@ struct AIConciergeView: View {
                 HStack(alignment: .bottom, spacing: 12) {
                     VoiceInputTextField(
                         text: $viewModel.inputText,
-                        placeholder: "質問を入力してください...",
+                        placeholder: String(localized: "placeholder_ask_omsuby"),
                         isRecording: viewModel.isRecording, // 録音状態を渡す
                         onToggleRecording: {
                             viewModel.toggleRecording()

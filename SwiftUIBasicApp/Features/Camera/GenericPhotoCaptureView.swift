@@ -48,7 +48,7 @@ struct GenericPhotoCaptureView: View {
             VStack {
                 HStack {
                     Spacer()
-                    Button("キャンセル") { onDismiss() }
+                    Button("btn_cancel") { onDismiss() }
                         .font(.system(size: 22, weight: .bold))
                         .foregroundColor(.white)
                         .shadow(radius: 2)
@@ -65,7 +65,7 @@ struct GenericPhotoCaptureView: View {
                 // --- Zoom Slider ---
                 VStack {
                     VStack(spacing: 10) {
-                        Text("ズーム: \(manager.getDisplayZoom(for: zoomFactor))")
+                        Text(String(format: String(localized: "label_zoom"), manager.getDisplayZoom(for: zoomFactor)))
                             .font(.system(size: 14, weight: .medium)).foregroundColor(.white).shadow(radius: 2)
                         
                         // Quick Zoom Buttons
@@ -92,8 +92,8 @@ struct GenericPhotoCaptureView: View {
                         // Mode Switcher
                         if enableVideo {
                             Picker("Mode", selection: $mode) {
-                                Text("写真").tag(CaptureMode.photo)
-                                Text("動画").tag(CaptureMode.video)
+                                Text("mode_photo").tag(CaptureMode.photo)
+                                Text("mode_video").tag(CaptureMode.video)
                             }
                             .pickerStyle(.segmented)
                             .frame(width: 150)
@@ -115,7 +115,7 @@ struct GenericPhotoCaptureView: View {
                             }
                         }
                         
-                        Text(mode == .photo ? "シャッターを押して撮影してください" : (manager.isRecording ? "停止して保存します" : "録画ボタンを押して開始してください"))
+                        Text(mode == .photo ? String(localized: "guide_capture_photo") : (manager.isRecording ? String(localized: "guide_capture_video_stop") : String(localized: "guide_capture_video_start")))
                             .font(.caption)
                             .foregroundColor(.white)
                             .shadow(radius: 2)
@@ -158,11 +158,11 @@ struct GenericPhotoCaptureView: View {
             label = isSelected ? "\(Int(factor))x" : "\(Int(factor))"
         }
         
-        return Button(action: {
+        return Button {
             let internalVal = Double(factor) * base
             zoomFactor = internalVal
             manager.setZoom(factor: CGFloat(internalVal))
-        }) {
+        } label: {
             Text(label)
                 .font(.system(size: 18, weight: .bold))
                 .foregroundColor(isSelected ? .yellow : .white)

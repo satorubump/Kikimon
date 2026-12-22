@@ -32,7 +32,7 @@ class CaptureService: ObservableObject {
         print("📸 [CaptureService] Scenic photo captured! Triggering feedback...")
         
         DispatchQueue.main.async {
-            self.statusMessage = "📸 名所写真を保存しました！"
+            self.statusMessage = String(localized: "msg_scenic_saved")
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                 self.statusMessage = nil
             }

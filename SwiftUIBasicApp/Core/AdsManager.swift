@@ -60,7 +60,7 @@ struct MockAdBannerView: View {
     var body: some View {
         ZStack {
             Color.gray.opacity(0.3)
-            Text("AD BANNER (Mock)")
+            Text("label_ad_banner")
                 .font(.caption)
                 .foregroundColor(.gray)
         }
