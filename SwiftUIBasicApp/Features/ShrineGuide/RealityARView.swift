@@ -17,6 +17,11 @@ struct RealityARView: UIViewRepresentable {
     }
     
     func updateUIView(_ uiView: ARView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: ARView, coordinator: Coordinator) {
+        uiView.session.pause()
+        CaptureService.shared.currentARView = nil
+    }
     
     func makeCoordinator() -> Coordinator {
         Coordinator()

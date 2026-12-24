@@ -6,13 +6,17 @@ import os
 class AIService: ObservableObject {
     private let logger = Logger(subsystem: "satoru.SwiftUIBasicApp", category: "ai-concierge")
     
-    private let functionUrl = "https://jcdicamyicqmidajvacc.supabase.co/functions/v1/bright-action"
-    private let anonKey = "sb_publishable_agTuTkmwn7Tnq0h9Upwf_w_2T9c7p2M"
+    private var functionUrl: String {
+        "\(SupabaseConfig.url)/functions/v1/bright-action"
+    }
+    private var anonKey: String {
+        SupabaseConfig.anonKey
+    }
 
     @Published var isThinking = false
     @Published var lastResponse = ""
 
-    func askOmusubee(question: String, shrineId: String?) async -> String {
+    func askOmusubee(question: String, shrineId: Int?) async -> String {
         self.isThinking = true
         defer { self.isThinking = false }
 
@@ -30,7 +34,7 @@ class AIService: ObservableObject {
 
         let body: [String: Any] = [
             "question": question,
-            "current_shrine_id": shrineId ?? ""
+            "current_shrine_id": shrineId as Any
         ]
 
         do {

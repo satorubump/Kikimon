@@ -8,6 +8,7 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     @Published var photoOutput: AVCapturePhotoOutput?
     @Published var movieOutput: AVCaptureMovieFileOutput?
     @Published var isRecording = false
+    var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
     @Published var minZoom: CGFloat = 1.0
     @Published var maxZoom: CGFloat = 8.0
     @Published var zoomSwitchFactors: [CGFloat] = []
@@ -29,6 +30,7 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     }
     
     func setup() {
+        print("🛠 [CameraSessionManager] Setting up session for position: \(position == .back ? "Back" : "Front")")
         let session = AVCaptureSession()
         session.sessionPreset = .photo
         self.session = session
@@ -49,11 +51,15 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
             )
             if let device = discoverySession.devices.first {
                 selectedDevice = device
+                print("✅ [CameraSessionManager] Found device of type: \(type)")
                 break
             }
         }
         
-        guard let device = selectedDevice else { return }
+        guard let device = selectedDevice else {
+            print("❌ [CameraSessionManager] No suitable device found for position \(position == .back ? "Back" : "Front")")
+            return 
+        }
         
         self.minZoom = device.minAvailableVideoZoomFactor
         self.maxZoom = min(device.maxAvailableVideoZoomFactor, 10.0)
@@ -67,20 +73,33 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
             let input = try AVCaptureDeviceInput(device: device)
             if session.canAddInput(input) {
                 session.addInput(input)
+                print("✅ [CameraSessionManager] Input added successfully")
+            } else {
+                print("❌ [CameraSessionManager] Cannot add input to session")
             }
+            
             session.sessionPreset = .photo 
+            
             let photoOutput = AVCapturePhotoOutput()
             if session.canAddOutput(photoOutput) {
                 session.addOutput(photoOutput)
                 self.photoOutput = photoOutput
+                print("✅ [CameraSessionManager] Photo output added successfully")
+            } else {
+                print("❌ [CameraSessionManager] Cannot add photo output")
             }
+            
             let movieOutput = AVCaptureMovieFileOutput()
             if session.canAddOutput(movieOutput) {
                 session.addOutput(movieOutput)
                 self.movieOutput = movieOutput
+                print("✅ [CameraSessionManager] Movie output added successfully")
+            } else {
+                print("❌ [CameraSessionManager] Cannot add movie output")
             }
             session.commitConfiguration()
         } catch {
+            print("❌ [CameraSessionManager] Failed to create device input: \(error)")
             session.commitConfiguration()
         }
     }
@@ -108,8 +127,22 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     
     func start() {
         DispatchQueue.global(qos: .userInitiated).async {
+            print("🚀 [CameraSessionManager] Starting session...")
+            // 権限チェック
+            let authStatus = AVCaptureDevice.authorizationStatus(for: .video)
+            print("🔐 [CameraSessionManager] Camera Authorization Status: \(authStatus.rawValue)")
+            
             // 1. セッション開始
-            self.session?.startRunning()
+            if let session = self.session {
+                print("⏳ [CameraSessionManager] Attempting to start session...")
+                // ARKitなどの他リソース解放時間を確保するためのわずかな待機
+                Thread.sleep(forTimeInterval: 0.2)
+                
+                session.startRunning()
+                print("✅ [CameraSessionManager] session.startRunning() completed")
+            } else {
+                print("❌ [CameraSessionManager] Session is nil, cannot startRunning")
+            }
             
             // ズーム係数の同期 (セッション開始後の最新の状態を反映)
             if let input = self.session?.inputs.first as? AVCaptureDeviceInput {
@@ -163,6 +196,11 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
         }
     }
 
+    func setupRotationCoordinator(previewLayer: AVCaptureVideoPreviewLayer) {
+        guard let input = self.session?.inputs.first as? AVCaptureDeviceInput else { return }
+        self.rotationCoordinator = AVCaptureDevice.RotationCoordinator(device: input.device, previewLayer: previewLayer)
+    }
+
     func stop() {
         if isRecording {
             stopRecording()
@@ -183,6 +221,11 @@ class CameraSessionManager: NSObject, ObservableObject, AVCapturePhotoCaptureDel
     func capturePhoto() {
         guard let output = photoOutput else { return }
         let settings = AVCapturePhotoSettings()
+        
+        if let connection = output.connection(with: .video), let coordinator = rotationCoordinator {
+            connection.videoRotationAngle = coordinator.videoRotationAngleForHorizonLevelCapture
+        }
+        
         output.capturePhoto(with: settings, delegate: self)
     }
     

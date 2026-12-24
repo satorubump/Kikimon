@@ -20,6 +20,7 @@ struct GenericPhotoCaptureView: View {
     @State private var tempVideoURL: URL?
     
     init(position: AVCaptureDevice.Position, enableVideo: Bool = true, confirmLabel: String = "採用して次へ", onCaptured: @escaping (UIImage?, URL?) -> Void, onDismiss: @escaping () -> Void) {
+        print("📸 [GenericPhotoCaptureView] Init called. Position: \(position == .back ? "Back" : "Front")")
         self.position = position
         self.enableVideo = enableVideo
         self.confirmLabel = confirmLabel
@@ -29,9 +30,10 @@ struct GenericPhotoCaptureView: View {
     }
     
     var body: some View {
+        let _ = print("📸 [GenericPhotoCaptureView] Body rendering. session is \(manager.session == nil ? "nil" : "non-nil")")
         ZStack {
-            if let session = manager.session {
-                CameraPreview(session: session, onZoomChanged: { newZoom in
+            if manager.session != nil {
+                CameraPreview(manager: manager, onZoomChanged: { newZoom in
                     let clampedZoom = max(manager.minZoom, min(newZoom, manager.maxZoom))
                     zoomFactor = clampedZoom
                     manager.setZoom(factor: clampedZoom)
