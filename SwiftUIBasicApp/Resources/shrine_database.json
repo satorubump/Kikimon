@@ -1,298 +1,465 @@
 [
   {
-    "id": "shrine_001",
+    "id": 1,
     "name": "伊勢神宮 内宮",
-    "location": { "latitude": 34.4544, "longitude": 136.8262 },
+    "location": {
+      "latitude": 34.4544,
+      "longitude": 136.8262
+    },
     "foundingYear": "神話時代",
-    "deities": ["天照大御神"],
+    "deities": [
+      "天照大御神"
+    ],
     "sacredObject": "八咫鏡",
     "episode": "日本最古の神社の一つであり、皇祖神である天照大御神を祀る。"
   },
   {
-    "id": "shrine_002",
+    "id": 2,
     "name": "伊勢神宮 外宮",
-    "location": { "latitude": 34.4555, "longitude": 136.8311 },
+    "location": {
+      "latitude": 34.4555,
+      "longitude": 136.8311
+    },
     "foundingYear": "神話時代",
-    "deities": ["豊受大御神"],
+    "deities": [
+      "豊受大御神"
+    ],
     "sacredObject": "豊穣の霊力",
     "episode": "衣食住の豊かさを司る豊受大御神を祀り、内宮と共に信仰されている。"
   },
   {
-    "id": "shrine_003",
+    "id": 3,
     "name": "出雲大社",
-    "location": { "latitude": 35.3722, "longitude": 132.3356 },
+    "location": {
+      "latitude": 35.3722,
+      "longitude": 132.3356
+    },
     "foundingYear": "古事記の時代",
-    "deities": ["大国主大神"],
+    "deities": [
+      "大国主大神"
+    ],
     "sacredObject": "古事記等に記される神像",
     "episode": "縁結びの神様として知られ、国造りの神である大国主大神を祀る。"
   },
   {
-    "id": "shrine_004",
+    "id": 4,
     "name": "熱田神宮",
-    "location": { "latitude": 35.1822, "longitude": 136.9231 },
+    "location": {
+      "latitude": 35.1822,
+      "longitude": 136.9231
+    },
     "foundingYear": "神話時代",
-    "deities": ["天照大御神"],
+    "deities": [
+      "天照大御神"
+    ],
     "sacredObject": "草薙剣",
     "episode": "三種の神器の一つである草薙剣を祀る。名古屋の街を見守る聖域として古くから崇敬されてきた。"
   },
   {
-    "id": "shrine_005",
+    "id": 5,
     "name": "明治神宮",
-    "location": { "latitude": 35.6768, "longitude": 139.6993 },
+    "location": {
+      "latitude": 35.6768,
+      "longitude": 139.6993
+    },
     "foundingYear": "1920年",
-    "deities": ["明治天皇", "昭憲皇太后"],
+    "deities": [
+      "明治天皇",
+      "昭憲皇太后"
+    ],
     "sacredObject": "御霊",
     "episode": "明治天皇と昭憲皇太后を祀る。広大な人工林に囲まれ、都心の喧騒を忘れさせる静謐な空間が広がる。"
   },
   {
-    "id": "shrine_006",
+    "id": 6,
     "name": "鹿島神宮",
-    "location": { "latitude": 36.3531, "longitude": 140.1521 },
+    "location": {
+      "latitude": 36.3531,
+      "longitude": 140.1521
+    },
     "foundingYear": "紀元前4世紀頃",
-    "deities": ["武甕槌命"],
+    "deities": [
+      "武甕槌命"
+    ],
     "sacredObject": "剣",
     "episode": "武甕槌命（タケミカヅチ）を祀り、必勝祈願や厄除けで知られる。"
   },
   {
-    "id": "shrine_007",
+    "id": 7,
     "name": "香取神宮",
-    "location": { "latitude": 35.4512, "longitude": 140.3771 },
+    "location": {
+      "latitude": 35.4512,
+      "longitude": 140.3771
+    },
     "foundingYear": "紀元前4世紀頃",
-    "deities": ["経津主神"],
+    "deities": [
+      "経津主神"
+    ],
     "sacredObject": "鏡・剣",
     "episode": "東国の守護神として知られ、武芸の神としても信仰されている。"
   },
   {
-    "id": "shrine_008",
+    "id": 8,
     "name": "太宰府天満宮",
-    "location": { "latitude": 33.5711, "longitude": 130.5361 },
+    "location": {
+      "latitude": 33.5711,
+      "longitude": 130.5361
+    },
     "foundingYear": "919年",
-    "deities": ["菅原道真"],
+    "deities": [
+      "菅原道真"
+    ],
     "sacredObject": "菅原道真公の御霊",
     "episode": "学問の神様として知られる菅原道真を祀る。"
   },
   {
-    "id": "shrine_009",
+    "id": 9,
     "name": "伏見稲荷大社",
-    "location": { "latitude": 34.9677, "longitude": 135.7727 },
+    "location": {
+      "latitude": 34.9677,
+      "longitude": 135.7727
+    },
     "foundingYear": "711年",
-    "deities": ["宇迦之御魂神"],
+    "deities": [
+      "宇迦之御魂神"
+    ],
     "sacredObject": "稲荷大神",
     "episode": "千本鳥居で世界的に有名。五穀豊穣や商売繁盛の神として信仰されている。"
   },
   {
-    "id": "shrine_010",
+    "id": 10,
     "name": "春日大社",
-    "location": { "latitude": 34.6884, "longitude": 135.8487 },
+    "location": {
+      "latitude": 34.6884,
+      "longitude": 135.8487
+    },
     "foundingYear": "768年",
-    "deities": ["武甕槌命", "高御産巣日命"],
+    "deities": [
+      "武甕槌命",
+      "高御産巣日命"
+    ],
     "sacredObject": "鹿（神の使い）",
     "episode": "奈良の春日山に鎮座し、多くの灯籠や鹿で知られる。"
   },
   {
-    "id": "shrine_011",
+    "id": 11,
     "name": "日光東照宮",
-    "location": { "latitude": 36.7581, "longitude": 139.6413 },
+    "location": {
+      "latitude": 36.7581,
+      "longitude": 139.6413
+    },
     "foundingYear": "1617年",
-    "deities": ["徳川家康"],
+    "deities": [
+      "徳川家康"
+    ],
     "sacredObject": "徳川家康公の遺骨",
     "episode": "江戸幕府の創始者である徳川家康を祀る。"
   },
   {
-    "id": "shrine_012",
+    "id": 12,
     "name": "大神神社",
-    "location": { "latitude": 34.6431, "longitude": 135.8582 },
+    "location": {
+      "latitude": 34.6431,
+      "longitude": 135.8582
+    },
     "foundingYear": "神話時代",
-    "deities": ["大物主神"],
+    "deities": [
+      "大物主神"
+    ],
     "sacredObject": "三輪山",
     "episode": "日本最古の神社の一つで、三輪山そのものを御神体とする。"
   },
   {
-    "id": "shrine_013",
+    "id": 13,
     "name": "住吉大社",
-    "location": { "latitude": 34.1851, "longitude": 135.3831 },
+    "location": {
+      "latitude": 34.1851,
+      "longitude": 135.3831
+    },
     "foundingYear": "3世紀頃",
-    "deities": ["住吉三神"],
+    "deities": [
+      "住吉三神"
+    ],
     "sacredObject": "鏡",
     "episode": "航海安全の神であり、独特の「住吉造」という建築様式を持つ。"
   },
   {
-    "id": "shrine_014",
+    "id": 14,
     "name": "熊野早鳥大社",
-    "location": { "latitude": 33.7222, "longitude": 135.9555 },
+    "location": {
+      "latitude": 33.7222,
+      "longitude": 135.9555
+    },
     "foundingYear": "不明（古来より）",
-    "deities": ["熊野速日原親神"],
+    "deities": [
+      "熊野速日原親神"
+    ],
     "sacredObject": "自然の霊力",
     "episode": "熊野三山の一つ。深い森と調和した荘厳な雰囲気を持つ聖地である。"
   },
   {
-    "id": "shrine_015",
+    "id": 15,
     "name": "厳島神社",
-    "location": { "latitude": 34.2983, "longitude": 132.1555 },
+    "location": {
+      "latitude": 34.2983,
+      "longitude": 132.1555
+    },
     "foundingYear": "6世紀頃",
-    "deities": ["宗像三女神"],
+    "deities": [
+      "宗像三女神"
+    ],
     "sacredObject": "海そのもの",
     "episode": "海に浮かぶ大鳥居で世界的に有名。世界遺産にも登録されている。"
   },
   {
-    "id": "shrine_016",
+    "id": 16,
     "name": "霧島神宮",
-    "location": { "latitude": 31.8211, "longitude": 130.8132 },
+    "location": {
+      "latitude": 31.8211,
+      "longitude": 130.8132
+    },
     "foundingYear": "神話時代",
-    "deities": ["天孫降臨の神"],
+    "deities": [
+      "天孫降臨の神"
+    ],
     "sacredObject": "霧島連山",
     "episode": "天孫降臨の地とされ、日本神話の原点とも言える聖地である。"
   },
   {
-    "id": "shrine_017",
+    "id": 17,
     "name": "日吉大社",
-    "location": { "latitude": 35.2131, "longitude": 135.8641 },
+    "location": {
+      "latitude": 35.2131,
+      "longitude": 135.8641
+    },
     "foundingYear": "古代",
-    "deities": ["日吉大社大社"],
+    "deities": [
+      "日吉大社大社"
+    ],
     "sacredObject": "比叡山",
     "episode": "比叡山延暦寺と密接に関わる神仏習合の歴史を持つ古社である。"
   },
   {
-    "id": "shrine_018",
+    "id": 18,
     "name": "石清水八幡宮",
-    "location": { "latitude": 34.8871, "longitude": 135.7261 },
+    "location": {
+      "latitude": 34.8871,
+      "longitude": 135.7261
+    },
     "foundingYear": "9世紀頃",
-    "deities": ["八幡大菩薩"],
+    "deities": [
+      "八幡大菩薩"
+    ],
     "sacredObject": "八幡神の御霊",
     "episode": "京都を東から守る要衝にあり、日本三大八幡の一つに数えられる。"
   },
   {
-    "id": "shrine_019",
+    "id": 19,
     "name": "高千穂神社",
-    "location": { "latitude": 32.9211, "longitude": 131.4011 },
+    "location": {
+      "latitude": 32.9211,
+      "longitude": 131.4011
+    },
     "foundingYear": "神話時代",
-    "deities": ["天照大御神"],
+    "deities": [
+      "天照大御神"
+    ],
     "sacredObject": "天岩戸の伝承地",
     "episode": "日本神話の数々の物語が生まれたとされる神秘的な神社である。"
   },
   {
-    "id": "shrine_020",
+    "id": 20,
     "name": "大内山神社",
-    "location": { "latitude": 35.1231, "longitude": 134.5671 },
+    "location": {
+      "latitude": 35.1231,
+      "longitude": 134.5671
+    },
     "foundingYear": "古代",
-    "deities": ["自然神"],
+    "deities": [
+      "自然神"
+    ],
     "sacredObject": "山の霊気",
     "episode": "山岳信仰の伝統を色濃く残し、古くから崇拝されてきた。"
   },
   {
-    "id": "shrine_021",
+    "id": 21,
     "name": "伊弉諾神宮",
-    "location": { "latitude": 34.9422, "longitude": 131.3122 },
+    "location": {
+      "latitude": 34.9422,
+      "longitude": 131.3122
+    },
     "foundingYear": "神話時代",
-    "deities": ["伊弉諾尊"],
+    "deities": [
+      "伊弉諾尊"
+    ],
     "sacredObject": "創造の霊力",
     "episode": "日本最古の神社の一つとされ、天地開闢の神である伊弉諾尊を祀る、極めて重要な聖地である。"
   },
   {
-    "id": "shrine_022",
+    "id": 22,
     "name": "石上神宮",
-    "location": { "latitude": 34.6321, "longitude": 136.4211 },
+    "location": {
+      "latitude": 34.6321,
+      "longitude": 136.4211
+    },
     "foundingYear": "神話時代",
-    "deities": ["石上神"],
+    "deities": [
+      "石上神"
+    ],
     "sacredObject": "古の剣",
     "episode": "古くから「物の怪」を祓う神として信仰され、日本最古の社殿形式を持つとされる。"
   },
   {
-    "id": "shrine_023",
+    "id": 23,
     "name": "花の窟神社",
-    "location": { "latitude": 34.4711, "longitude": 136.7422 },
+    "location": {
+      "latitude": 34.4711,
+      "longitude": 136.7422
+    },
     "foundingYear": "神話時代",
-    "deities": ["天照大御神"],
+    "deities": [
+      "天照大御神"
+    ],
     "sacredObject": "岩窟",
     "episode": "神話における「天岩戸」の伝承地の一つとされ、日本で最も古い神社の一つとされる。"
   },
   {
-    "id": "shrine_024",
+    "id": 24,
     "name": "諏訪大社",
-    "location": { "latitude": 36.4222, "longitude": 138.4511 },
+    "location": {
+      "latitude": 36.4222,
+      "longitude": 138.4511
+    },
     "foundingYear": "古代",
-    "deities": ["建御名方神"],
+    "deities": [
+      "建御名方神"
+    ],
     "sacredObject": "御柱",
     "episode": "独自の信仰形態を持ち、「御柱祭」などの伝統行事が世界的に知られる非常に古い神社である。"
   },
   {
-    "id": "shrine_025",
+    "id": 25,
     "name": "上色見熊野座神社",
-    "location": { "latitude": 33.4422, "longitude": 131.1231 },
+    "location": {
+      "latitude": 33.4422,
+      "longitude": 131.1231
+    },
     "foundingYear": "古代",
-    "deities": ["熊野信仰の神々"],
+    "deities": [
+      "熊野信仰の神々"
+    ],
     "sacredObject": "神秘的な森と鳥居の道",
     "episode": "幻想的な風景が広がる「異世界への入り口」のような神社として知られ、強力なパワースポットとされている。"
   },
   {
-    "id": "shrine_026",
+    "id": 26,
     "name": "幣立神宮",
-    "location": { "latitude": 32.6811, "longitude": 131.2322 },
+    "location": {
+      "latitude": 32.6811,
+      "longitude": 131.2322
+    },
     "foundingYear": "神話時代",
-    "deities": ["幣立神"],
+    "deities": [
+      "幣立神"
+    ],
     "sacredObject": "聖なる地（結界）",
     "episode": "古くから強力なエネルギーが集中する場所とされ、日本の精神的な根源に触れることができる聖域として知られている。"
   },
   {
-    "id": "shrine_027",
+    "id": 27,
     "name": "靖国神社",
-    "location": { "latitude": 35.6772, "longitude": 139.7454 },
+    "location": {
+      "latitude": 35.6772,
+      "longitude": 139.7454
+    },
     "foundingYear": "1869年",
-    "deities": ["国のために殉じた英霊"],
+    "deities": [
+      "国のために殉じた英霊"
+    ],
     "sacredObject": "御霊",
     "episode": "国家のために尊い命を捧げた方々を祀る神社であり、都心において静寂と深い祈りの空間を提供している。"
   },
   {
-    "id": "shrine_028",
+    "id": 28,
     "name": "貴船神社",
-    "location": { "latitude": 35.1822, "longitude": 132.4711 },
+    "location": {
+      "latitude": 35.1822,
+      "longitude": 132.4711
+    },
     "foundingYear": "古代",
-    "deities": ["水之神"],
+    "deities": [
+      "水之神"
+    ],
     "sacredObject": "水の流れ",
     "episode": "縁結びや水神様として知られ、山あいの美しい景色と、「水占みくじ」が非常に人気です。"
   },
   {
-    "id": "shrine_029",
+    "id": 29,
     "name": "上賀茂神社",
-    "location": { "latitude": 35.0511, "longitude": 135.7322 },
+    "location": {
+      "latitude": 35.0511,
+      "longitude": 135.7322
+    },
     "foundingYear": "神話時代",
-    "deities": ["賀茂別雷大神"],
+    "deities": [
+      "賀茂別雷大神"
+    ],
     "sacredObject": "砂と川（立砂）",
     "episode": "京都最古の神社の一つ。広大な境内と、清流に砂を盛り上げる「立砂」の儀式など、古式ゆかしい伝統が残っています。"
   },
   {
-    "id": "shrine_030",
+    "id": 30,
     "name": "下鴨神社",
-    "location": { "latitude": 35.0222, "longitude": 135.7711 },
+    "location": {
+      "latitude": 35.0222,
+      "longitude": 135.7711
+    },
     "foundingYear": "神話時代",
-    "deities": ["賀茂別雷大神"],
+    "deities": [
+      "賀茂別雷大神"
+    ],
     "sacredObject": "糺の森（ただすのもり）",
     "episode": "原生林である「糺の森」に囲まれ、心身を浄化する場所として知られる京都を代表する古社です。"
   },
   {
-    "id": "shrine_031",
+    "id": 31,
     "name": "八坂神社",
-    "location": { "latitude": 34.9988, "longitude": 135.7788 },
+    "location": {
+      "latitude": 34.9988,
+      "longitude": 135.7788
+    },
     "foundingYear": "古代",
-    "deities": ["素盞鳴尊"],
+    "deities": [
+      "素盞鳴尊"
+    ],
     "sacredObject": "祇園祭",
     "episode": "京都の街の守護神であり、日本最大級の祭典である「祇園祭」の中心地として世界的に有名です。"
   },
   {
-    "id": "shrine_032",
+    "id": 32,
     "name": "富士山本宮浅間大社 本宮",
-    "location": { "latitude": 35.3731, "longitude": 138.5322 },
+    "location": {
+      "latitude": 35.3731,
+      "longitude": 138.5322
+    },
     "foundingYear": "古代",
-    "deities": ["木花之佐久夜毘売"],
+    "deities": [
+      "木花之佐久夜毘売"
+    ],
     "sacredObject": "富士山そのもの",
     "episode": "富士山信仰の総本山であり、富士山の神様を祀る。古くから富士登山への出発点としても重要視されてきた。"
   },
   {
-    "id": "shrine_033",
+    "id": 33,
     "name": "富士山本宮浅間大社 奥宮",
-    "location": { "latitude": 35.3605, "longitude": 138.7277 },
+    "location": {
+      "latitude": 35.3605,
+      "longitude": 138.7277
+    },
     "foundingYear": "古代",
-    "deities": ["木花之佐久夜毘売"],
+    "deities": [
+      "木花之佐久夜毘売"
+    ],
     "sacredObject": "日本最高峰の頂上",
     "episode": "富士山の山頂に位置し、登頂した者だけが辿り着ける聖域。日本最高峰の地で神と一体となる感覚を味わえる。"
   }

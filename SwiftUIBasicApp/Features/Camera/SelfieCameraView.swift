@@ -11,8 +11,8 @@ struct SelfieCameraView: View {
     
     var body: some View {
         ZStack {
-            if let session = manager.session {
-                CameraPreview(session: session, onZoomChanged: nil)
+            if manager.session != nil {
+                CameraPreview(manager: manager, onZoomChanged: nil)
                     .edgesIgnoringSafeArea(.all)
             } else {
                 Color.black.edgesIgnoringSafeArea(.all)
@@ -89,11 +89,8 @@ struct SelfieCameraView: View {
 
 // カメラプレビュー用のUIViewRepresentable
 class CameraPreviewUIView: UIView {
-    var session: AVCaptureSession? {
-        didSet {
-            setupLayer()
-        }
-    }
+    var manager: CameraSessionManager?
+    var session: AVCaptureSession?
     
     var onZoomChanged: ((CGFloat) -> Void)?
     private var baseZoom: CGFloat = 1.0
@@ -101,27 +98,43 @@ class CameraPreviewUIView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        print("📐 [CameraPreviewUIView] layoutSubviews called. bounds: \(self.bounds)")
         previewLayer?.frame = self.bounds
+        print("📐 [CameraPreviewUIView] previewLayer frame set to: \(previewLayer?.frame ?? .zero)")
     }
     
-    private func setupLayer() {
-        // 既存のレイヤーを削除して、重複表示（ランダムな写真のように見える現象）を防ぐ
+    func updateSession(_ newSession: AVCaptureSession?) {
+        // セッションが変更されていない場合は何もしない
+        if session === newSession { return }
+        
+        self.session = newSession
+        
+        // 既存のレイヤーを削除
         previewLayer?.removeFromSuperlayer()
         
-        guard let session = session else { return }
+        guard let session = newSession else { 
+            self.previewLayer = nil
+            return 
+        }
+        
         let layer = AVCaptureVideoPreviewLayer(session: session)
         layer.videoGravity = .resizeAspectFill
         
         if let connection = layer.connection {
             connection.videoOrientation = .portrait
         }
+        
         self.layer.addSublayer(layer)
         layer.frame = self.bounds
         self.previewLayer = layer
         
-        // ピンチジェスチャーの追加
-        let pinchGesture = UIPinchGestureRecognizer(target: self, action: #selector(handlePinch(_:)))
-        self.addGestureRecognizer(pinchGesture)
+        manager?.setupRotationCoordinator(previewLayer: layer)
+        
+        // ピンチジェスチャーの追加 (初回のみ)
+        if self.gestureRecognizers?.contains(where: { $0 is UIPinchGestureRecognizer }) == false {
+            let pinchGesture = UIPinchGestureRecognizer(target: self, action: #selector(handlePinch(_:)))
+            self.addGestureRecognizer(pinchGesture)
+        }
     }
     
     @objc func handlePinch(_ g: UIPinchGestureRecognizer) {
@@ -147,18 +160,20 @@ class CameraPreviewUIView: UIView {
 }
 
 struct CameraPreview: UIViewRepresentable {
-    let session: AVCaptureSession
+    let manager: CameraSessionManager
     var onZoomChanged: ((CGFloat) -> Void)?
     
     func makeUIView(context: Context) -> UIView {
         let view = CameraPreviewUIView()
-        view.session = session
+        view.manager = manager
         view.onZoomChanged = onZoomChanged
+        view.updateSession(manager.session)
         return view
     }
     
     func updateUIView(_ uiView: UIView, context: Context) {
         if let view = uiView as? CameraPreviewUIView {
+            view.updateSession(manager.session)
             view.onZoomChanged = onZoomChanged
         }
     }

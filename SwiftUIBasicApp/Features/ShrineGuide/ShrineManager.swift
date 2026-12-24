@@ -14,7 +14,7 @@ final class ShrineManager {
     var closestShrine: Shrine?
     var detectedShrine: Shrine?
     var bearingToNearestShrine: Double = 0
-    var dismissedShrines: Set<String> = []
+    var dismissedShrines: Set<Int> = []
     
     // Using TTSService.shared instead of local synthesizer
     private let locationManager = LocationManager.shared
@@ -27,8 +27,10 @@ final class ShrineManager {
 
     /// データベースの設定と位置情報の監視を開始する
     func configure(databaseURL: URL?, userIchi: UserIchiProtocol? = nil) {
-        // 1. データベースのロード
-        loadShrines(from: databaseURL)
+        // 1. データベースのロード (async)
+        Task {
+            await loadShrines(from: databaseURL)
+        }
         
         // 2. 位置情報の自動更新設定 (UserIchiが提供された場合のみ)
         if let userIchi = userIchi {
@@ -60,36 +62,81 @@ final class ShrineManager {
         }
     }
 
-    private func loadShrines(from url: URL?) {
-        // 1. まずは指定されたURL（またはデフォルトのDB）を試行
-        let primaryURL = url ?? Bundle.main.url(forResource: "shrine_database", withExtension: "json")
-        
-        do {
-            guard let targetURL = primaryURL else {
-                throw NSError(domain: "ShrineManager", code: 1, userInfo: [NSLocalizedDescriptionKey: "No database URL found"])
+    private func loadShrines(from url: URL?) async {
+        if let localURL = url {
+            // ローカルのJSONファイルからデータを取得
+            do {
+                let data = try Data(contentsOf: localURL)
+                let decodedShrines = try JSONDecoder().decode([Shrine].self, from: data)
+                self.shrines = decodedShrines
+                logger.notice("✅ [ShrineManager] Successfully loaded \(self.shrines.count) shrines from local file: \(localURL.lastPathComponent)")
+            } catch {
+                logger.error("❌ [ShrineManager] Failed to load shrines from local file: \(error.localizedDescription)")
+                self.shrines = []
             }
-
-            let data = try Data(contentsOf: targetURL)
-            self.shrines = try JSONDecoder().decode([Shrine].self, from: data)
-            logger.notice("✅ [ShrineManager] Successfully loaded \(self.shrines.count) shrines from \(targetURL.lastPathComponent)")
-        } catch {
-            logger.error("❌ [ShrineManager] Failed to load primary database (\(url?.lastPathComponent ?? "default")): \(error.localizedDescription)")
-            
-            // 2. 失敗した場合、最終手段としてモックデータベースを試行 (テスト環境での破綻を防ぐ)
-            if let fallbackURL = Bundle.main.url(forResource: "shrine_database_mock", withExtension: "json") {
-                do {
-                    let data = try Data(contentsOf: fallbackURL)
-                    self.shrines = try JSONDecoder().decode([Shrine].self, from: data)
-                    logger.notice("⚠️ [ShrineManager] Primary DB failed. Fallback to mock database successful. Loaded \(self.shrines.count) shrines.")
-                } catch {
-                    logger.error("❌ [ShrineManager] Critical Error: Fallback database also failed to load: \(error.localizedDescription)")
-                    self.shrines = []
+        } else {
+            // Supabaseからデータを取得
+            do {
+                let fetchedShrines = try await fetchShrinesFromSupabase()
+                let lang = Locale.current.language.languageCode?.identifier ?? "ja"
+                
+                self.shrines = fetchedShrines.map { raw in
+                    mapToShrine(raw, lang: lang)
                 }
-            } else {
-                logger.error("❌ [ShrineManager] No fallback mock database available.")
+                logger.notice("✅ [ShrineManager] Successfully loaded \(self.shrines.count) shrines from Supabase (Lang: \(lang))")
+            } catch {
+                logger.error("❌ [ShrineManager] Failed to load shrines from Supabase: \(error.localizedDescription)")
                 self.shrines = []
             }
         }
+    }
+
+    private func fetchShrinesFromSupabase() async throws -> [SupabaseShrine] {
+        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*"
+        guard let url = URL(string: urlString) else {
+            throw NSError(domain: "ShrineManager", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid Supabase URL"])
+        }
+
+        var request = URLRequest(url: url)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(SupabaseConfig.anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw NSError(domain: "ShrineManager", code: 3, userInfo: [NSLocalizedDescriptionKey: "Invalid response from server"])
+        }
+        
+        if httpResponse.statusCode != 200 {
+            let responseBody = String(data: data, encoding: .utf8) ?? "No response body"
+            logger.error("❌ [ShrineManager] Supabase Error: Status \(httpResponse.statusCode), Body: \(responseBody)")
+            throw NSError(domain: "ShrineManager", code: 3, userInfo: [NSLocalizedDescriptionKey: "Supabase server error (\(httpResponse.statusCode)): \(responseBody)"])
+        }
+
+        do {
+            return try JSONDecoder().decode([SupabaseShrine].self, from: data)
+        } catch let decodingError as DecodingError {
+            let responseBody = String(data: data, encoding: .utf8) ?? "No response body"
+            logger.error("❌ [ShrineManager] Decoding Error: \(decodingError)")
+            logger.error("📦 [ShrineManager] Response JSON: \(responseBody)")
+            throw decodingError
+        } catch {
+            throw error
+        }
+    }
+
+    private func mapToShrine(_ raw: SupabaseShrine, lang: String) -> Shrine {
+        let isEn = (lang == "en")
+        return Shrine(
+            id: raw.id,
+            name: isEn ? raw.name_en : raw.name_ja,
+            location: ShrineLocation(latitude: raw.latitude, longitude: raw.longitude),
+            foundingYear: isEn ? raw.foundingYear_en : raw.foundingYear_ja,
+            deities: (isEn ? raw.deities_en : raw.deities_ja).components(separatedBy: "、"),
+            sacredObject: isEn ? raw.sacredObject_en : raw.sacredObject_ja,
+            episode: isEn ? raw.episode_en : raw.episode_ja
+        )
     }
 
     func checkProximity(currentLocation: CLLocation) {
