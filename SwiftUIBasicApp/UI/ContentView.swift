@@ -209,7 +209,7 @@ struct ContentView: View {
                     case .selfie:
                         SelfieCameraView(onCaptured: { img in
                             DispatchQueue.main.async {
-                                if memorialManager.currentStep != .idle {
+                                if memorialManager.currentStep != .captureBackground {
                                     memorialManager.setSelfie(img)
                                     activeView = .memorial
                                 } else {

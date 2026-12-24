@@ -13,13 +13,6 @@ struct MemorialFlowView: View {
                 .fontWeight(.bold)
             
             switch manager.currentStep {
-            case .idle:
-                Text("desc_memorial")
-                Button("btn_start") {
-                    manager.currentStep = .captureBackground
-                }
-                .buttonStyle(.borderedProminent)
-                
             case .captureBackground:
                 VStack(spacing: 15) {
                     Text("step_1_capture_bg")
@@ -82,7 +75,6 @@ struct MemorialFlowView: View {
                             
                             Button("btn_try_again") {
                                 manager.reset()
-                                manager.currentStep = .idle
                             }
                             .padding(.horizontal)
                             
