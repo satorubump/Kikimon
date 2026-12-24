@@ -6,12 +6,11 @@ class MemorialPhotoManager: ObservableObject {
     @Published var backgroundPhoto: UIImage?
     @Published var selfiePhoto: UIImage?
     @Published var finalCompositePhoto: UIImage?
-    @Published var currentStep: Step = .idle
+    @Published var currentStep: Step = .captureBackground
     @Published var isProcessing = false
     @Published var shareMessage: String = "⛩️ 記念撮影しました！"
     
     enum Step {
-        case idle
         case captureBackground
         case captureSelfie
         case processing
@@ -33,7 +32,7 @@ class MemorialPhotoManager: ObservableObject {
     
     private func processComposite() {
         guard let bg = backgroundPhoto, let selfie = selfiePhoto else {
-            self.currentStep = .idle
+            self.currentStep = .captureBackground
             return
         }
         
@@ -44,7 +43,7 @@ class MemorialPhotoManager: ObservableObject {
             guard let cutout = cutout else {
                 print("❌ [MemorialPhotoManager] Cutout failed.")
                 DispatchQueue.main.async {
-                    self?.currentStep = .idle
+                    self?.currentStep = .captureBackground
                     self?.isProcessing = false
                 }
                 return
@@ -78,7 +77,7 @@ class MemorialPhotoManager: ObservableObject {
         backgroundPhoto = nil
         selfiePhoto = nil
         finalCompositePhoto = nil
-        currentStep = .idle
+        currentStep = .captureBackground
         isProcessing = false
     }
 }
