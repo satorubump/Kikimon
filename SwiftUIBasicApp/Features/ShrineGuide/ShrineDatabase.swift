@@ -8,26 +8,40 @@ struct SupabaseShrine: Codable, Identifiable {
     let name_en: String
     let foundingYear_ja: String
     let foundingYear_en: String
-    let deities_ja: String // DBではカンマ区切り文字列を想定
-    let deities_en: String
+    // deities_ja/en は中間テーブル化したため削除
     let sacredObject_ja: String
     let sacredObject_en: String
     let episode_ja: String
     let episode_en: String
     let latitude: Double
     let longitude: Double
+    
+    // リレーション先のデータ
+    let kamisama: [SupabaseKamisama]?
 
     enum CodingKeys: String, CodingKey {
         case id
         case name_ja, name_en
         case foundingYear_ja = "foundingyear_ja"
         case foundingYear_en = "foundingyear_en"
-        case deities_ja, deities_en
         case sacredObject_ja = "sacredobject_ja"
         case sacredObject_en = "sacredobject_en"
         case episode_ja, episode_en
         case latitude, longitude
+        case kamisama
     }
+}
+
+struct SupabaseKamisama: Codable, Identifiable {
+    let id: UUID
+    let name_ja: [String]
+    let kamigatari: [SupabaseKamigatari]?
+}
+
+struct SupabaseKamigatari: Codable, Identifiable {
+    let id: UUID
+    let role_description: String
+    let source_text: String?
 }
 
 /// アプリ内で使用する、言語が解決済みの構造体
@@ -36,9 +50,15 @@ struct Shrine: Codable, Identifiable {
     let name: String
     let location: ShrineLocation
     let foundingYear: String
-    let deities: [String]
+    let deities: [Kamisama]
     let sacredObject: String
     let episode: String
+}
+
+struct Kamisama: Codable, Identifiable {
+    let id: UUID
+    let names: [String]
+    let role: String? // kamigatari からの代表的な役割
 }
 
 struct ShrineLocation: Codable {
@@ -50,4 +70,24 @@ struct ShrineLocation: Codable {
     var clLocation: CLLocation {
         CLLocation(latitude: latitude, longitude: longitude)
     }
+}
+
+// MARK: - Meisho Model (名所DB用)
+// 現状プロジェクトに存在しないため、神社DBに合わせた形式で定義します
+
+struct SupabaseMeisho: Codable, Identifiable {
+    let id: Int
+    let name_ja: String
+    let name_en: String
+    let description_ja: String
+    let description_en: String
+    let latitude: Double
+    let longitude: Double
+}
+
+struct Meisho: Codable, Identifiable {
+    let id: Int
+    let name: String
+    let location: ShrineLocation // 共通のLocation構造体を利用
+    let description: String
 }

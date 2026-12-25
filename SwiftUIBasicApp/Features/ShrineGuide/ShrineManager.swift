@@ -92,7 +92,8 @@ final class ShrineManager {
     }
 
     private func fetchShrinesFromSupabase() async throws -> [SupabaseShrine] {
-        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*"
+        // リレーション先の kamisama と kamigatari を結合して取得
+        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*,kamisama(name_ja,kamigatari(role_description))"
         guard let url = URL(string: urlString) else {
             throw NSError(domain: "ShrineManager", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid Supabase URL"])
         }
@@ -128,12 +129,22 @@ final class ShrineManager {
 
     private func mapToShrine(_ raw: SupabaseShrine, lang: String) -> Shrine {
         let isEn = (lang == "en")
+        
+        // kamisama リレーションをアプリ用モデルに変換
+        let deities = (raw.kamisama ?? []).map { k in
+            Kamisama(
+                id: k.id,
+                names: k.name_ja,
+                role: k.kamigatari?.first?.role_description
+            )
+        }
+        
         return Shrine(
             id: raw.id,
             name: isEn ? raw.name_en : raw.name_ja,
             location: ShrineLocation(latitude: raw.latitude, longitude: raw.longitude),
             foundingYear: isEn ? raw.foundingYear_en : raw.foundingYear_ja,
-            deities: (isEn ? raw.deities_en : raw.deities_ja).components(separatedBy: "、"),
+            deities: deities,
             sacredObject: isEn ? raw.sacredObject_en : raw.sacredObject_ja,
             episode: isEn ? raw.episode_en : raw.episode_ja
         )
@@ -184,7 +195,11 @@ final class ShrineManager {
     }
 
     private func announceShrine(_ shrine: Shrine) {
-        let deitiesList = shrine.deities.joined(separator: "、")
+        // 神様の名前の配列から、代表的な名前（1つ目）を抽出して結合
+        let deitiesList = shrine.deities
+            .compactMap { $0.names.first }
+            .joined(separator: "、")
+        
         let message = "\(shrine.name)に到着しました。創建は\(shrine.foundingYear)で、御祭神は\(deitiesList)、御神体は\(shrine.sacredObject)です。\(shrine.episode)"
         
         TTSService.shared.speak(message)

@@ -162,7 +162,7 @@ struct ContentView: View {
                             Divider().background(Color.gray.opacity(0.3))
                             VStack(spacing: 12) {
                                 InfoRow(label: String(localized: "label_founding"), value: detected.foundingYear)
-                                InfoRow(label: String(localized: "label_deities"), value: detected.deities.joined(separator: ", "))
+                                InfoRow(label: String(localized: "label_deities"), value: detected.deities.compactMap { $0.names.first }.joined(separator: ", "))
                                 InfoRow(label: String(localized: "label_sacred_object"), value: detected.sacredObject)
                             }
                             Divider().background(Color.gray.opacity(0.3)).padding(.vertical, 8)
