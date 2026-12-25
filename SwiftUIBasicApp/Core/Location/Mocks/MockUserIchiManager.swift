@@ -87,10 +87,10 @@ class MockUserIchiManager: UserIchiProtocol {
                 
                 updateState(coordinate: currentCoord, heading: heading)
 
-                // 目的地（最終地点）まで200m未満に近づいたらシミュレーションを停止する
+                // 目的地（最終地点）まで30m未満に近づいたらシミュレーションを停止する
                 if let finalPos = scenario.waypoints.last?.coordinate {
                     let distToFinal = calculateDistance(from: currentCoord, to: finalPos)
-                    if distToFinal < 200 {
+                    if distToFinal < 30 {
                         stopSimulation()
                         logger.notice("🏁 [MockUserIchiManager] Simulation stopped early: reached proximity threshold (<\(Int(distToFinal))m).")
                     }

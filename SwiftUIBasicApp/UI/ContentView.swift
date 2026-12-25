@@ -151,7 +151,7 @@ struct ContentView: View {
                 if let detected = shrineManager.detectedShrine, (isPointingAtShrine || locationManager.isSimulationMode) {
                     Color.black.opacity(0.4).edgesIgnoringSafeArea(.all)
                     VStack(spacing: 0) {
-                        if let uiImage = UIImage(named: "onigiri") ?? UIImage(contentsOfFile: Bundle.main.path(forResource: "onigiri", ofType: "png") ?? "") {
+                        if let uiImage = UIImage(named: "omusuby") ?? UIImage(contentsOfFile: Bundle.main.path(forResource: "omusuby", ofType: "png") ?? "") {
                             Image(uiImage: uiImage).resizable().scaledToFit().frame(width: 100, height: 100).padding(.bottom, 10)
                         } else {
                             Text("🍙").font(.system(size: 60)).padding(.bottom, 10)
@@ -161,13 +161,16 @@ struct ContentView: View {
                             Text(detected.name).font(.system(size: 34, weight: .bold)).foregroundColor(.primary).multilineTextAlignment(.center).accessibilityIdentifier("shrineName")
                             Divider().background(Color.gray.opacity(0.3))
                             VStack(spacing: 12) {
-                                InfoRow(label: String(localized: "label_founding"), value: detected.foundingYear)
-                                InfoRow(label: String(localized: "label_deities"), value: detected.deities.compactMap { $0.names.first }.joined(separator: ", "))
-                                InfoRow(label: String(localized: "label_sacred_object"), value: detected.sacredObject)
+                                InfoRow(label: String(localized: "label_founding"), value: detected.foundingYear, identifier: "label_founding")
+                                InfoRow(label: String(localized: "label_deities"), value: detected.deities.compactMap { $0.names.first }.joined(separator: ", "), identifier: "label_deities")
+                                InfoRow(label: String(localized: "label_sacred_object"), value: detected.sacredObject, identifier: "label_sacred_object")
                             }
                             Divider().background(Color.gray.opacity(0.3)).padding(.vertical, 8)
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("section_episode").font(.headline).foregroundColor(.primary)
+                                Text("section_episode")
+                                    .font(.headline)
+                                    .foregroundColor(.primary)
+                                    .accessibilityIdentifier("label_episode")
                                 Text(detected.episode).font(.system(size: 18)).foregroundColor(.primary).multilineTextAlignment(.leading).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
@@ -284,6 +287,7 @@ struct ContentView: View {
 struct InfoRow: View {
     let label: String
     let value: String
+    var identifier: String = ""
     
     var body: some View {
         HStack {
@@ -291,6 +295,7 @@ struct InfoRow: View {
                 .font(.headline)
                 .foregroundColor(.primary)
                 .frame(width: 80, alignment: .leading)
+                .accessibilityIdentifier(identifier)
             Text(value)
                 .font(.title3)
                 .fontWeight(.medium)
