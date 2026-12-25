@@ -46,11 +46,22 @@
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		608FC27A30DF3230001AA7A4 /* Exceptions for "SwiftUIBasicApp" folder in "Copy Bundle Resources" phase from "SwiftUIBasicApp" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 6042B50330C0C155004A9F6C /* Resources */;
+			membershipExceptions = (
+				Resources/EdgeFunction.ts,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		6042B50730C0C155004A9F6C /* SwiftUIBasicApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				6042B52530C0C156004A9F6C /* Exceptions for "SwiftUIBasicApp" folder in "SwiftUIBasicApp" target */,
+				608FC27A30DF3230001AA7A4 /* Exceptions for "SwiftUIBasicApp" folder in "Copy Bundle Resources" phase from "SwiftUIBasicApp" target */,
 			);
 			path = SwiftUIBasicApp;
 			sourceTree = "<group>";

@@ -14,6 +14,7 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     private(set) var lastLocation: CLLocation?
     var currentHeading: Double = 0
     var isSimulationMode: Bool = false
+    private var overrideLocation: CLLocationCoordinate2D?
     
     var authorizationStatus: CLAuthorizationStatus {
         CLLocationManager.authorizationStatus()
@@ -43,18 +44,46 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     }
 
     private func updateInternalState(with data: UserIchi) {
+        // テレポート中（座標上書き中）であれば、GPSの値ではなく上書き座標を使用する
+        let finalCoordinate = overrideLocation ?? data.coordinate
+        
         self.lastLocation = CLLocation(
-            coordinate: data.coordinate,
+            coordinate: finalCoordinate,
             altitude: data.altitude,
             horizontalAccuracy: data.accuracy,
             verticalAccuracy: data.accuracy,
             timestamp: data.timestamp
         )
         // 広告の地域ターゲティングを更新
-        AdsManager.shared.updateLocation(latitude: data.coordinate.latitude, longitude: data.coordinate.longitude)
+        AdsManager.shared.updateLocation(latitude: finalCoordinate.latitude, longitude: finalCoordinate.longitude)
     }
 
     func updateTarget(coordinate: CLLocationCoordinate2D) {
+    }
+
+    /// 指定した座標に強制的にテレポートさせる（デバッグ用）
+    func teleport(to coordinate: CLLocationCoordinate2D) {
+        self.overrideLocation = coordinate
+        self.isSimulationMode = true // テレポート時はシミュレーションモードをONにし、到着カードを強制表示させる
+        
+        // 現在のUserIchi状態に基づいて即座に内部状態を更新
+        if let currentUchi = userIchi?.currentLocation {
+            updateInternalState(with: currentUchi)
+        }
+        
+        // ShrineManager に即座に再判定させる
+        if let loc = self.lastLocation {
+            ShrineManager.shared.checkProximity(currentLocation: loc)
+        }
+    }
+
+    /// テレポート状態を解除し、通常のGPSに戻る
+    func stopTeleport() {
+        self.overrideLocation = nil
+        self.isSimulationMode = false // シミュレーションモードを解除
+        if let currentUchi = userIchi?.currentLocation {
+            updateInternalState(with: currentUchi)
+        }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {

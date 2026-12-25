@@ -24,7 +24,7 @@ struct AIConciergeView: View {
             .padding()
             .background(Color(.systemGroupedBackground))
 
-            // Chat History
+            // Chat History (Claude Panel)
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 12) {
@@ -63,11 +63,12 @@ struct AIConciergeView: View {
             // Input Area
             VStack(spacing: 0) {
                 Divider()
-                HStack(alignment: .bottom, spacing: 12) {
+                VStack(spacing: 12) {
+                    // Row 1: Text Field - Takes full width to prevent text cutoff
                     VoiceInputTextField(
                         text: $viewModel.inputText,
                         placeholder: String(localized: "placeholder_ask_omsuby"),
-                        isRecording: viewModel.isRecording, // 録音状態を渡す
+                        isRecording: viewModel.isRecording,
                         onToggleRecording: {
                             viewModel.toggleRecording()
                         },
@@ -75,54 +76,59 @@ struct AIConciergeView: View {
                             Task { await viewModel.sendQuestion() }
                         }
                     )
-                    .frame(height: 44) // 高さを固定し、垂直方向の中央配置による違和感を解消
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(Color(.secondarySystemBackground))
                     .cornerRadius(20)
 
-                    // --- Voice Input & Control Buttons ---
-                    HStack(spacing: 8) {
-                        Button(action: {
-                            TTSService.shared.stop()
-                        }) {
-                            Image(systemName: "stop.fill")
-                                .font(.system(size: 16))
-                                .foregroundColor(.gray)
-                                .padding(10)
-                                .background(Color.white.opacity(0.8))
-                                .clipShape(Circle())
-                        }
-
-                        Button(action: {
-                            if !viewModel.isRecording {
-                                // 録音開始前にキーボードを閉じて、カスタム音声認識との競合を防ぐ
-                                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    // Row 2: Action Buttons
+                    HStack(spacing: 16) {
+                        // Control Buttons (Stop & Mic)
+                        HStack(spacing: 12) {
+                            Button(action: {
+                                TTSService.shared.stop()
+                            }) {
+                                Image(systemName: "stop.fill")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.gray)
+                                    .padding(10)
+                                    .background(Color.white.opacity(0.8))
+                                    .clipShape(Circle())
                             }
-                            viewModel.toggleRecording()
-                        }) {
-                            Image(systemName: viewModel.isRecording ? "stop.circle.fill" : "mic.fill")
-                                .font(.system(size: 24))
-                                .foregroundColor(viewModel.isRecording ? .white : .blue) // 録音中は白、待機中は青
-                                .padding(10)
-                                .background(viewModel.isRecording ? Color.red : Color.white.opacity(0.8)) // 録音中は赤背景、待機中は白背景
-                                .clipShape(Circle())
-                                .shadow(radius: 2)
-                        }
-                    }
 
-                    if viewModel.isThinking {
-                        ProgressView()
-                            .padding(.bottom, 12)
-                    } else {
-                        Button {
-                            Task { await viewModel.sendQuestion() }
-                        } label: {
-                            Image(systemName: "paperplane.fill")
-                                .foregroundColor(.white)
-                                .padding(10)
-                                .background(Color.blue)
-                                .clipShape(Circle())
+                            Button(action: {
+                                if !viewModel.isRecording {
+                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                                }
+                                viewModel.toggleRecording()
+                            }) {
+                                Image(systemName: viewModel.isRecording ? "stop.circle.fill" : "mic.fill")
+                                    .font(.system(size: 24))
+                                    .foregroundColor(viewModel.isRecording ? .white : .blue)
+                                    .padding(10)
+                                    .background(viewModel.isRecording ? Color.red : Color.white.opacity(0.8))
+                                    .clipShape(Circle())
+                                    .shadow(radius: 2)
+                            }
+                        }
+
+                        Spacer()
+
+                        if viewModel.isThinking {
+                            ProgressView()
+                                .padding(.bottom, 4)
+                        } else {
+                            Button {
+                                Task { await viewModel.sendQuestion() }
+                            } label: {
+                                Image(systemName: "paperplane.fill")
+                                    .foregroundColor(.white)
+                                    .padding(10)
+                                    .background(Color.blue)
+                                    .clipShape(Circle())
+                            }
                         }
                     }
                 }
