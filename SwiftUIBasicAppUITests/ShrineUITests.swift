@@ -38,7 +38,7 @@ final class ShrineUITests: XCTestCase {
         return result == .completed
     }
 
-    /// シナリオテスト：神社に接近し、到着した際に名前が表示されることを確認する
+    /// シナリオテスト：神社に接近し、到着した際に名前および詳細情報が表示されることを確認する
     func testApproachingShrineScenario() throws {
         app.launchArguments = [
             "-simulation", 
@@ -72,7 +72,7 @@ final class ShrineUITests: XCTestCase {
         let midDistanceValue = distanceText.label
         print("🚶 Mid Distance (Detected change): \(midDistanceValue)")
 
-        // --- 検証フェーズ4: 到着確認 ---
+        // --- 検証フェーズ4: 到着確認（詳細情報の検証） ---
         print("🎯 Waiting for arrival at shrine...")
         let shrineNameText = app.staticTexts["shrineName"]
         
@@ -82,6 +82,23 @@ final class ShrineUITests: XCTestCase {
         }
         
         print("✅ Arrival Confirmed! Shrine Name: \(shrineNameText.label)")
+
+        // 到着後の詳細項目（アクセシビリティ識別子）が表示されているかを確認
+        let expectedLabels = [
+            "label_founding",
+            "label_deities",
+            "label_sacred_object",
+            "label_episode"
+        ]
+
+        for label in expectedLabels {
+            let detailText = app.staticTexts[label]
+            if !waitForCondition(detailText, predicate: existsPredicate, timeout: 5.0, errorMessage: "Detail label '\(label)' not found.") {
+                XCTFail("神社詳細の項目 '\(label)' が表示されていません。")
+            }
+            print("✅ Found detail label: \(label)")
+        }
+
         print("⏳ Staying at destination for 15 seconds to verify stability...")
         Thread.sleep(forTimeInterval: 15.0)
     }

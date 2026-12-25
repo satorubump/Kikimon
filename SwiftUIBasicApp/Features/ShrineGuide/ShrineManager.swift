@@ -30,6 +30,20 @@ final class ShrineManager {
         // 1. データベースのロード (async)
         Task {
             await loadShrines(from: databaseURL)
+            
+            // データ読み込み完了後、現在の位置で再判定を行う
+            if let userIchi = userIchi {
+                let loc = CLLocation(
+                    coordinate: userIchi.currentLocation.coordinate,
+                    altitude: userIchi.currentLocation.altitude,
+                    horizontalAccuracy: userIchi.currentLocation.accuracy,
+                    verticalAccuracy: userIchi.currentLocation.accuracy,
+                    timestamp: userIchi.currentLocation.timestamp
+                )
+                checkProximity(currentLocation: loc)
+            } else if let lastLoc = locationManager.lastLocation {
+                checkProximity(currentLocation: lastLoc)
+            }
         }
         
         // 2. 位置情報の自動更新設定 (UserIchiが提供された場合のみ)
@@ -75,6 +89,13 @@ final class ShrineManager {
                 self.shrines = []
             }
         } else {
+            // シミュレーションモードの場合は、本番サーバーへの接続を禁止する
+            if ProcessInfo.processInfo.arguments.contains("-simulation") {
+                logger.error("❌ [ShrineManager] Simulation mode is active, but no local database URL was provided. Production server access is blocked.")
+                self.shrines = []
+                return
+            }
+
             // Supabaseからデータを取得
             do {
                 let fetchedShrines = try await fetchShrinesFromSupabase()
