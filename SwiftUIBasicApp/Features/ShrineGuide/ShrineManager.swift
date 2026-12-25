@@ -114,7 +114,7 @@ final class ShrineManager {
 
     private func fetchShrinesFromSupabase() async throws -> [SupabaseShrine] {
         // リレーション先の kamisama と kamigatari を結合して取得
-        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*,kamisama(name_ja,kamigatari(role_description))"
+        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*,kamisama(id,name_ja,kamigatari(id,role_description))"
         guard let url = URL(string: urlString) else {
             throw NSError(domain: "ShrineManager", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid Supabase URL"])
         }
@@ -140,7 +140,23 @@ final class ShrineManager {
             return try JSONDecoder().decode([SupabaseShrine].self, from: data)
         } catch let decodingError as DecodingError {
             let responseBody = String(data: data, encoding: .utf8) ?? "No response body"
-            logger.error("❌ [ShrineManager] Decoding Error: \(decodingError)")
+            
+            // 詳細なデコードエラーの内容を解析してログに出す
+            var errorDetail = ""
+            switch decodingError {
+            case .keyNotFound(let key, let context):
+                errorDetail = "Key '\(key.stringValue)' not found. Path: \(context.codingPath.map { $0.stringValue }.joined(separator: " -> "))"
+            case .valueNotFound(let type, let context):
+                errorDetail = "Value of type '\(type)' not found. Path: \(context.codingPath.map { $0.stringValue }.joined(separator: " -> "))"
+            case .typeMismatch(let type, let context):
+                errorDetail = "Type mismatch for type '\(type)'. Path: \(context.codingPath.map { $0.stringValue }.joined(separator: " -> "))"
+            case .dataCorrupted(let context):
+                errorDetail = "Data corrupted. Path: \(context.codingPath.map { $0.stringValue }.joined(separator: " -> "))"
+            @unknown default:
+                errorDetail = "Unknown decoding error"
+            }
+            
+            logger.error("❌ [ShrineManager] Decoding Error: \(errorDetail)")
             logger.error("📦 [ShrineManager] Response JSON: \(responseBody)")
             throw decodingError
         } catch {
@@ -163,6 +179,7 @@ final class ShrineManager {
         return Shrine(
             id: raw.id,
             name: isEn ? raw.name_en : raw.name_ja,
+            reading: raw.name_kana, // 読み仮名がない場合はnilとして保持し、リストの末尾に表示させる
             location: ShrineLocation(latitude: raw.latitude, longitude: raw.longitude),
             foundingYear: isEn ? raw.foundingYear_en : raw.foundingYear_ja,
             deities: deities,

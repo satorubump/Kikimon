@@ -5,6 +5,7 @@ import CoreLocation
 struct SupabaseShrine: Codable, Identifiable {
     let id: Int
     let name_ja: String
+    let name_kana: String? // 読み仮名フィールドを追加
     let name_en: String
     let foundingYear_ja: String
     let foundingYear_en: String
@@ -21,7 +22,7 @@ struct SupabaseShrine: Codable, Identifiable {
 
     enum CodingKeys: String, CodingKey {
         case id
-        case name_ja, name_en
+        case name_ja, name_kana, name_en
         case foundingYear_ja = "foundingyear_ja"
         case foundingYear_en = "foundingyear_en"
         case sacredObject_ja = "sacredobject_ja"
@@ -48,6 +49,7 @@ struct SupabaseKamigatari: Codable, Identifiable {
 struct Shrine: Codable, Identifiable {
     let id: Int
     let name: String
+    let reading: String? // ソート用の読み仮名（NULLを許容）
     let location: ShrineLocation
     let foundingYear: String
     let deities: [Kamisama]
