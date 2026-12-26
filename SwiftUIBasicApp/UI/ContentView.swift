@@ -6,6 +6,7 @@ struct ContentView: View {
     private var shrineManager = ShrineManager.shared
     @StateObject private var memorialManager = MemorialPhotoManager()
     @ObservedObject private var captureService = CaptureService.shared
+    @ObservedObject private var aiViewModel = AIConciergeViewModel.shared
     
     enum ActiveView: Identifiable {
         case selfie, memorial, backgroundCapture, scenicCapture, aiConcierge
@@ -21,6 +22,8 @@ struct ContentView: View {
     }
     @State private var activeView: ActiveView?
     @State private var isTransitioning = false
+    @State private var teleportMessage: String? = nil
+    @State private var isShrinePickerPresented = false
     
     var body: some View {
         ZStack {
@@ -32,9 +35,21 @@ struct ContentView: View {
                 Color.black.ignoresSafeArea() // 遷移中のちらつき防止
             }
             
-            // Notification Overlay (New!)
-            if let message = captureService.statusMessage {
-                VStack {
+            // Header & Notification Overlay
+            VStack(spacing: 12) {
+                // Omusuby Logo
+                if let uiImage = UIImage(named: "omusuby") ?? UIImage(contentsOfFile: Bundle.main.path(forResource: "omusuby", ofType: "png") ?? "") {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 75, height: 75)
+                        .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
+                } else {
+                    Text("🍙")
+                        .font(.system(size: 55))
+                }
+                
+                if let message = captureService.statusMessage {
                     Text(message)
                         .font(.system(size: 18, weight: .medium))
                         .foregroundColor(.white)
@@ -43,40 +58,167 @@ struct ContentView: View {
                         .background(Color.black.opacity(0.7))
                         .cornerRadius(20)
                         .transition(.move(edge: .top).combined(with: .opacity))
-                    Spacer()
                 }
-                .padding(.top, 50)
-                .zIndex(100)
+                
+                if let tMsg = teleportMessage {
+                    Text(tMsg)
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                        .background(Color.blue.opacity(0.8))
+                        .cornerRadius(25)
+                        .shadow(radius: 10)
+                        .transition(.asymmetric(insertion: .scale.combined(with: .opacity), removal: .opacity))
+                }
+                Spacer()
+            }
+            .padding(.top, 20)
+            .zIndex(100)
+
+            // --- Debug Menu (Development Only) ---
+            #if DEBUG
+            // Only show debug menu if NO overlay is visible (Arrival Card or activeView)
+            let isArrivalCardVisible = shrineManager.detectedShrine != nil && (locationManager.isSimulationMode || (abs((shrineManager.bearingToNearestShrine - locationManager.currentHeading + 540).truncatingRemainder(dividingBy: 360) - 180) < 20))
+            if activeView == nil && !isArrivalCardVisible {
+                VStack(spacing: 12) {
+                    if !shrineManager.shrines.isEmpty {
+                        Button(action: {
+                            withAnimation { isShrinePickerPresented = true }
+                        }) {
+                            HStack {
+                                Image(systemName: "map.fill")
+                                Text("Select Shrine")
+                            }
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(.primary)
+                            .padding(.vertical, 12)
+                            .padding(.horizontal, 16)
+                            .background(.ultraThinMaterial)
+                            .cornerRadius(12)
+                            .shadow(radius: 2)
+                        }
+                        
+                        Button(action: {
+                            if let random = shrineManager.shrines.randomElement() {
+                                aiViewModel.clearHistory()
+                                shrineManager.teleportedShrineId = random.id
+                                locationManager.teleport(to: random.location.coordinate)
+                                notifyTeleport(to: random.name)
+                            }
+                        }) {
+                            HStack {
+                                Image(systemName: "dice.fill")
+                                Text("Random")
+                            }
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(.primary)
+                            .padding(.vertical, 12)
+                            .padding(.horizontal, 16)
+                            .background(.ultraThinMaterial)
+                            .cornerRadius(12)
+                            .shadow(radius: 2)
+                        }
+                    } else {
+                        Text("No shrines loaded")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(.gray)
+                            .padding(.vertical, 12)
+                            .padding(.horizontal, 16)
+                            .background(.ultraThinMaterial)
+                            .cornerRadius(12)
+                    }
+                    Button(action: {
+                        shrineManager.teleportedShrineId = nil
+                        locationManager.stopTeleport()
+                        withAnimation { teleportMessage = nil }
+                    }) {
+                        HStack {
+                            Image(systemName: "stop.fill")
+                            Text("Stop Teleport")
+                        }
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(.primary)
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 16)
+                        .background(.ultraThinMaterial)
+                        .cornerRadius(12)
+                        .shadow(radius: 2)
+                    }
+                }
+                .padding()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                .padding(.bottom, 100) // Adjust to avoid overlap with ad banner/HUD
+                .zIndex(200)
+            }
+            #endif
+
+            // Shrine Picker Overlay
+            if isShrinePickerPresented {
+                ZStack {
+                    Color.black.opacity(0.6).edgesIgnoringSafeArea(.all)
+                    
+                    VStack(spacing: 0) {
+                        HStack {
+                            Text("Select Shrine")
+                                .font(.system(size: 20, weight: .bold))
+                                .foregroundColor(.primary)
+                                .padding()
+                            Spacer()
+                            Button(action: {
+                                withAnimation { isShrinePickerPresented = false }
+                            }) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 24))
+                                    .foregroundColor(.gray)
+                                    .padding(.trailing, 16)
+                                    .padding(.top, 16)
+                            }
+                        }
+                        .background(Color.white)
+                        
+                        List(shrineManager.shrines.sorted { lhs, rhs in
+                            if let l = lhs.reading, let r = rhs.reading {
+                                return l < r
+                            }
+                            if lhs.reading != nil { return true }
+                            if rhs.reading != nil { return false }
+                            return lhs.name < rhs.name
+                        }) { shrine in
+                            Button(action: {
+                                aiViewModel.clearHistory()
+                                shrineManager.teleportedShrineId = shrine.id
+                                locationManager.teleport(to: shrine.location.coordinate)
+                                notifyTeleport(to: shrine.name)
+                                withAnimation { isShrinePickerPresented = false }
+                            }) {
+                                Text(shrine.name)
+                                    .font(.system(size: 18))
+                                    .foregroundColor(.primary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.leading, 16)
+                                    .padding(.vertical, 8)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .listStyle(.plain)
+                        .background(Color.white)
+                    }
+                    .frame(width: 350, height: 500)
+                    .background(Color.white)
+                    .cornerRadius(24)
+                    .shadow(radius: 20)
+                    .transition(.scale.combined(with: .opacity))
+                }
+                .zIndex(300)
             }
 
             // 1. Top Header (Status/Location)
             VStack {
-                HStack {
-                    Spacer()
-                    VStack(spacing: 4) {
-                        Text("app_title")
-                            .font(.headline)
-                        if let location = locationManager.lastLocation {
-                            Text("Lat: \(location.coordinate.latitude, specifier: "%.4f"), Lon: \(location.coordinate.longitude, specifier: "%.4f")")
-                                .font(.caption2)
-                                .monospacedDigit()
-                        } else {
-                            Text(locationManager.authorizationStatus == .denied ? String(localized: "error_location_denied") : String(localized: "msg_location_fetching"))
-                                .font(.caption2)
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(.ultraThinMaterial)
-                    .cornerRadius(10)
-                    Spacer()
-                }
-                .padding()
-                
                 Spacer()
                 
                 // 2. Bottom Navigation HUD (Distance & Arrow)
-                if let shrine = shrineManager.closestShrine {
+                if let shrine = shrineManager.closestShrine, !locationManager.isSimulationMode {
                     HStack(spacing: 20) {
                         Text("\(Int(locationManager.lastLocation?.distance(from: shrine.location.clLocation) ?? 0))m")
                             .font(.system(size: 32, weight: .bold, design: .rounded))
@@ -281,6 +423,14 @@ struct ContentView: View {
                 .edgesIgnoringSafeArea(.all)
             }
         }
+        .onChange(of: aiViewModel.shouldOpenPanel) { oldValue, newValue in
+            if newValue {
+                withAnimation {
+                    activeView = .aiConcierge
+                    aiViewModel.shouldOpenPanel = false
+                }
+            }
+        }
     }
 }
 
@@ -306,6 +456,12 @@ struct InfoRow: View {
 }
 
 extension ContentView {
+    private func notifyTeleport(to shrineName: String) {
+        withAnimation {
+            teleportMessage = "Teleported to \(shrineName)"
+        }
+    }
+
     private func transitionToCamera(view: ActiveView) {
         guard !isTransitioning else { return }
         isTransitioning = true

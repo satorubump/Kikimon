@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AIConciergeView: View {
-    @StateObject private var viewModel = AIConciergeViewModel()
+    @ObservedObject private var viewModel = AIConciergeViewModel.shared
     @Environment(\.dismiss) var dismiss
 
     var body: some View {

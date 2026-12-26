@@ -13,6 +13,7 @@ final class ShrineManager {
     var shrines: [Shrine] = []
     var closestShrine: Shrine?
     var detectedShrine: Shrine?
+    var teleportedShrineId: Int? // テレポートで意図的に選択した神社のIDを保持
     var bearingToNearestShrine: Double = 0
     var dismissedShrines: Set<Int> = []
     
@@ -241,6 +242,11 @@ final class ShrineManager {
         let message = "\(shrine.name)に到着しました。創建は\(shrine.foundingYear)で、御祭神は\(deitiesList)、御神体は\(shrine.sacredObject)です。\(shrine.episode)"
         
         TTSService.shared.speak(message)
+        
+        // Delay the panel opening slightly to ensure TTS audio starts before the view transition
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            AIConciergeViewModel.shared.addAnnouncementMessage(message)
+        }
     }
 
     func dismissCurrentShrine() {

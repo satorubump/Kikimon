@@ -8,12 +8,31 @@ class TTSService: NSObject, AVSpeechSynthesizerDelegate {
     override init() {
         super.init()
         synthesizer.delegate = self
+        configureAudioSession()
+    }
+
+    private func configureAudioSession() {
+        do {
+            // ARやカメラ動作中でも音声再生を可能にするため、カテゴリーを .playAndRecord に設定
+            // .defaultToSpeaker を指定することで、受話口ではなくスピーカーから音が出るようにする
+            try AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            print("❌ [TTSService] Failed to configure AVAudioSession: \(error)")
+        }
     }
 
     func speak(_ text: String) {
-        // 1. Handle "Kanji (Kana)" patterns: replace only the Kanji immediately before the bracket
+        // 音声認識後にモードが .voiceChat に変更されている場合があるため、
+        // 再生前にオーディオセッションをデフォルトに戻して音量を最適化します
+        configureAudioSession()
+
+        // 1. 読み間違いやすい単語を「漢字(かな)」形式に変換
+        let correctedText = correctCommonMispronunciations(text)
+
+        // 2. Handle "Kanji (Kana)" patterns: replace only the Kanji immediately before the bracket
         // This ensures we don't accidentally delete the beginning of the sentence.
-        let speechText = cleanUpPronunciation(text)
+        let speechText = cleanUpPronunciation(correctedText)
 
         // 2. Remove emojis and special symbols to prevent them from being read aloud
         let filteredText = filterForSpeech(speechText)
@@ -21,6 +40,7 @@ class TTSService: NSObject, AVSpeechSynthesizerDelegate {
         let utterance = AVSpeechUtterance(string: filteredText)
         utterance.voice = AVSpeechSynthesisVoice(language: "ja-JP")
         utterance.rate = 0.5 // Natural speed
+        utterance.volume = 1.0 // Ensure maximum volume for consistency
         
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
@@ -31,6 +51,19 @@ class TTSService: NSObject, AVSpeechSynthesizerDelegate {
 
     func stop() {
         synthesizer.stopSpeaking(at: .immediate)
+    }
+
+    private func correctCommonMispronunciations(_ text: String) -> String {
+        var result = text
+        // 漢字を直接読みがなに置換することで、後の正規表現(cleanUpPronunciation)による
+        // 「文章の先頭から漢字までをまとめて消してしまう」という誤動作を防ぎます
+        result = result.replacingOccurrences(of: "名所", with: "めいしょ")
+        result = result.replacingOccurrences(of: "名社", with: "めいしゃ")
+        result = result.replacingOccurrences(of: "武甕槌神", with: "タケミカヅチノカミ")
+        result = result.replacingOccurrences(of: "武甕槌命", with: "タケミカヅチノカミ")
+        result = result.replacingOccurrences(of: "大国主大神", with: "オオクニヌシノミコト")
+        result = result.replacingOccurrences(of: "剣", with: "つるぎ")
+        return result
     }
 
     private func cleanUpPronunciation(_ text: String) -> String {
