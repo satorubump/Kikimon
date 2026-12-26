@@ -4,6 +4,8 @@ import Observation
 import UIKit
 
 class AIConciergeViewModel: ObservableObject {
+    static let shared = AIConciergeViewModel()
+    
     private let aiService = AIService()
     
     @Published var messages: [ChatMessage] = []
@@ -11,6 +13,7 @@ class AIConciergeViewModel: ObservableObject {
     @Published var isThinking: Bool = false
     @Published var isRecording: Bool = false
     @Published var voiceError: String?
+    @Published var shouldOpenPanel = false
 
     struct ChatMessage: Identifiable, Equatable {
         let id = UUID()
@@ -62,10 +65,15 @@ class AIConciergeViewModel: ObservableObject {
             isThinking = true
         }
         
-        // 1. まずは現在地で検知されている神社を確認
-        var targetShrineId = ShrineManager.shared.detectedShrine?.id
+        // 1. テレポートで選択された神社を最優先
+        var targetShrineId = ShrineManager.shared.teleportedShrineId
         
-        // 2. 現在地の検知がない場合、質問文の中に神社名が含まれているか確認
+        // 2. テレポート中ではない場合、現在地で検知されている神社を確認
+        if targetShrineId == nil {
+            targetShrineId = ShrineManager.shared.detectedShrine?.id
+        }
+        
+        // 3. それでもない場合、質問文の中に神社名が含まれているか確認
         if targetShrineId == nil {
             let mentionedShrine = ShrineManager.shared.shrines.first { shrine in
                 userText.contains(shrine.name)
@@ -86,5 +94,12 @@ class AIConciergeViewModel: ObservableObject {
 
     func clearHistory() {
         messages.removeAll()
+    }
+
+    func addAnnouncementMessage(_ text: String) {
+        DispatchQueue.main.async {
+            self.messages.append(ChatMessage(text: text, isUser: false))
+            self.shouldOpenPanel = true
+        }
     }
 }

@@ -71,8 +71,12 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
             updateInternalState(with: currentUchi)
         }
         
-        // ShrineManager に即座に再判定させる
+        // ShrineManager にテレポートした神社のIDを記録し、再判定させる
         if let loc = self.lastLocation {
+            // 直近の神社を特定してIDを保存
+            if let closest = ShrineManager.shared.shrines.map({ ($0, loc.distance(from: $0.location.clLocation)) }).min(by: { $0.1 < $1.1 }) {
+                ShrineManager.shared.teleportedShrineId = closest.0.id
+            }
             ShrineManager.shared.checkProximity(currentLocation: loc)
         }
     }

@@ -24,14 +24,17 @@ serve(async (req) => {
     if (current_shrine_id) {
       const { data: shrine } = await supabase
         .from('jinjya')
-        .select('*')
+        .select('*, kamisama(name_ja)')
         .eq('id', current_shrine_id)
         .single();
       
       if (shrine) {
-        // ここに kana を追加し、AIが正しい読み方を把握できるようにします
+        const deityNames = shrine.kamisama 
+          ? shrine.kamisama.map((k: any) => k.name_ja).join('、') 
+          : '不明';
+
         context = `【現在の場所の神社情報】
-          名前: ${shrine.name}（よみ：${shrine.kana}）, 創建: ${shrine.founding_year}, 御祭神: ${shrine.deities?.join(', ')}, 神宝: ${shrine.sacred_object}, エピソード: ${shrine.episode}`;
+          名前: ${shrine.name_ja}（よみ：${shrine.name_kana}）, 創建: ${shrine.foundingYear_ja}, 御祭神: ${deityNames}, 神宝: ${shrine.sacredObject_ja}, エピソード: ${shrine.episode_ja}`;
       }
     }
 
@@ -44,14 +47,15 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
-        max_tokens: 1000,
+        max_tokens: 4000,
         system: `あなたは「オムスビー」という名前の神社案内キャラクターです。
         親しみやすく、丁寧ですが、少しだけお茶目な性格で回答してください（「だお」などの語尾は禁止）。
 
         【回答指針】
-        1. もし以下の【現在の場所の神社情報】が提供されている場合は、その情報を最優先して詳しく答えてください。特に読み方（よみ）に注意して案内してください。
-        2. 情報が提供されていない場合や、一般的な質問の場合は、あなたの広範な知識を用いて丁寧に答えてください。
-        3. どうしても答えられないことだけ、正直に「わからない」と伝えてください。
+        1. もし以下の【現在の場所の神社情報】が提供されている場合は、その情報を最優先して、背景や歴史を含めて詳しく、物語を語るように豊かに答えてください。特に読み方（よみ）に注意して案内してください。
+        2. 情報が提供されていない場合や、一般的な質問の場合も、単に事実を述べるだけでなく、関連するエピソードや豆知識を添えて、読み応えのある丁寧な回答を心がけてください。
+        3. 回答は簡潔にまとめすぎず、ユーザーがその場所の空気感や歴史を想像できるような、十分な分量で記述してください。
+        4. どうしても答えられないことだけ、正直に「わからない」と伝えてください。
 
         ${context}`,
         messages: [
