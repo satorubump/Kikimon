@@ -115,7 +115,7 @@ final class ShrineManager {
 
     private func fetchShrinesFromSupabase() async throws -> [SupabaseShrine] {
         // リレーション先の kamisama と kamigatari を結合して取得
-        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*,kamisama(id,name_ja,kamigatari(id,role_description))"
+        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*,kamisama(id,name_ja,kamigatari(id,content_ja,content_en))"
         guard let url = URL(string: urlString) else {
             throw NSError(domain: "ShrineManager", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid Supabase URL"])
         }
@@ -173,7 +173,7 @@ final class ShrineManager {
             Kamisama(
                 id: k.id,
                 names: k.name_ja,
-                role: k.kamigatari?.first?.role_description
+                role: isEn ? k.kamigatari?.first?.content_en : k.kamigatari?.first?.content_ja
             )
         }
         

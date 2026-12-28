@@ -41,8 +41,8 @@ struct SupabaseKamisama: Codable, Identifiable {
 
 struct SupabaseKamigatari: Codable, Identifiable {
     let id: UUID
-    let role_description: String
-    let source_text: String?
+    let content_ja: String?
+    let content_en: String?
 }
 
 /// アプリ内で使用する、言語が解決済みの構造体
