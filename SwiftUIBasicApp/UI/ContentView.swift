@@ -24,6 +24,7 @@ struct ContentView: View {
     @State private var isTransitioning = false
     @State private var teleportMessage: String? = nil
     @State private var isShrinePickerPresented = false
+    @State private var arViewMode: ARViewMode = .spots
     
     var body: some View {
         ZStack {
@@ -81,7 +82,7 @@ struct ContentView: View {
             // Only show debug menu if NO overlay is visible (Arrival Card or activeView)
             let isArrivalCardVisible = shrineManager.detectedShrine != nil && (locationManager.isSimulationMode || (abs((shrineManager.bearingToNearestShrine - locationManager.currentHeading + 540).truncatingRemainder(dividingBy: 360) - 180) < 20))
             if activeView == nil && !isArrivalCardVisible {
-                VStack(spacing: 12) {
+                VStack(alignment: .trailing, spacing: 12) {
                     if !shrineManager.shrines.isEmpty {
                         Button(action: {
                             withAnimation { isShrinePickerPresented = true }
@@ -147,8 +148,8 @@ struct ContentView: View {
                     }
                 }
                 .padding()
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .padding(.bottom, 100) // Adjust to avoid overlap with ad banner/HUD
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(.bottom, 180) // Adjusted to be above the action buttons on the right
                 .zIndex(200)
             }
             #endif
@@ -243,6 +244,13 @@ struct ContentView: View {
             }
             .padding()
             
+            // Mode Selector (Left Bottom)
+            VStack {
+                Spacer()
+                ARExpandableMenuView(selectedMode: $arViewMode)
+                    .padding(.bottom, 80)
+            }
+
             // 3. Action Buttons (Right Bottom)
             VStack {
                 Spacer()
