@@ -36,6 +36,7 @@ struct SupabaseShrine: Codable, Identifiable {
 struct SupabaseKamisama: Codable, Identifiable {
     let id: UUID
     let name_ja: [String]
+    let name_kana: [String]?
     let kamigatari: [SupabaseKamigatari]?
 }
 
@@ -60,6 +61,7 @@ struct Shrine: Codable, Identifiable {
 struct Kamisama: Codable, Identifiable {
     let id: UUID
     let names: [String]
+    let readings: [String]? // 読みかな
     let role: String? // kamigatari からの代表的な役割
 }
 
@@ -78,18 +80,20 @@ struct ShrineLocation: Codable {
 // 現状プロジェクトに存在しないため、神社DBに合わせた形式で定義します
 
 struct SupabaseMeisho: Codable, Identifiable {
-    let id: Int
+    let id: UUID
+    let jinjya_id: Int?
     let name_ja: String
-    let name_en: String
-    let description_ja: String
-    let description_en: String
     let latitude: Double
     let longitude: Double
+    let episode_ja: String
+    let photo_url: String?
 }
 
 struct Meisho: Codable, Identifiable {
-    let id: Int
+    let id: UUID
+    let jinjyaId: Int?
     let name: String
-    let location: ShrineLocation // 共通のLocation構造体を利用
+    let location: ShrineLocation
     let description: String
+    let photoUrl: String?
 }

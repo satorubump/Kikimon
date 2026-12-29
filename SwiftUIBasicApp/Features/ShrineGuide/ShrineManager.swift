@@ -16,6 +16,7 @@ final class ShrineManager {
     var teleportedShrineId: Int? // テレポートで意図的に選択した神社のIDを保持
     var bearingToNearestShrine: Double = 0
     var dismissedShrines: Set<Int> = []
+    private var pronunciationCorrections: [String: String] = [:]
     
     // Using TTSService.shared instead of local synthesizer
     private let locationManager = LocationManager.shared
@@ -97,8 +98,11 @@ final class ShrineManager {
                 return
             }
 
-            // Supabaseからデータを取得
             do {
+                // 1. 読み方の補正データを先にロード
+                try await loadPronunciationCorrections()
+                
+                // 2. 神社データを取得
                 let fetchedShrines = try await fetchShrinesFromSupabase()
                 let lang = Locale.current.language.languageCode?.identifier ?? "ja"
                 
@@ -107,15 +111,44 @@ final class ShrineManager {
                 }
                 logger.notice("✅ [ShrineManager] Successfully loaded \(self.shrines.count) shrines from Supabase (Lang: \(lang))")
             } catch {
-                logger.error("❌ [ShrineManager] Failed to load shrines from Supabase: \(error.localizedDescription)")
+                logger.error("❌ [ShrineManager] Failed to load data from Supabase: \(error.localizedDescription)")
                 self.shrines = []
             }
         }
     }
 
+    private func loadPronunciationCorrections() async throws {
+        let urlString = "\(SupabaseConfig.url)/rest/v1/pronunciation_corrections?select=word,correction"
+        guard let url = URL(string: urlString) else {
+            throw NSError(domain: "ShrineManager", code: 4, userInfo: [NSLocalizedDescriptionKey: "Invalid Pronunciation Corrections URL"])
+        }
+
+        var request = URLRequest(url: url)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(SupabaseConfig.anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(SupabaseConfig.anonKey)", forHTTPHeaderField: "Authorization")
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        
+        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+            logger.error("❌ [ShrineManager] Failed to fetch pronunciation corrections: Status \(statusCode)")
+            throw NSError(domain: "ShrineManager", code: 5, userInfo: [NSLocalizedDescriptionKey: "Server error fetching corrections"])
+        }
+
+        struct PronunciationCorrection: Codable {
+            let word: String
+            let correction: String
+        }
+
+        let corrections = try JSONDecoder().decode([PronunciationCorrection].self, from: data)
+        self.pronunciationCorrections = Dictionary(uniqueKeysWithValues: corrections.map { ($0.word, $0.correction) })
+        logger.notice("✅ [ShrineManager] Loaded \(self.pronunciationCorrections.count) pronunciation corrections")
+    }
+
     private func fetchShrinesFromSupabase() async throws -> [SupabaseShrine] {
         // リレーション先の kamisama と kamigatari を結合して取得
-        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*,kamisama(id,name_ja,kamigatari(id,content_ja,content_en))"
+        let urlString = "\(SupabaseConfig.url)/rest/v1/jinjya?select=*,kamisama(id,name_ja,name_kana,kamigatari(id,content_ja,content_en))"
         guard let url = URL(string: urlString) else {
             throw NSError(domain: "ShrineManager", code: 2, userInfo: [NSLocalizedDescriptionKey: "Invalid Supabase URL"])
         }
@@ -173,14 +206,18 @@ final class ShrineManager {
             Kamisama(
                 id: k.id,
                 names: k.name_ja,
+                readings: k.name_kana,
                 role: isEn ? k.kamigatari?.first?.content_en : k.kamigatari?.first?.content_ja
             )
         }
         
+        // 読み方の補正を適用 (name_ja が word に一致する場合、correction を reading とする)
+        let correctedReading = pronunciationCorrections[raw.name_ja] ?? raw.name_kana
+        
         return Shrine(
             id: raw.id,
             name: isEn ? raw.name_en : raw.name_ja,
-            reading: raw.name_kana, // 読み仮名がない場合はnilとして保持し、リストの末尾に表示させる
+            reading: correctedReading, // 補正があればそれを優先、なければ元の読み仮名
             location: ShrineLocation(latitude: raw.latitude, longitude: raw.longitude),
             foundingYear: isEn ? raw.foundingYear_en : raw.foundingYear_ja,
             deities: deities,
@@ -233,19 +270,41 @@ final class ShrineManager {
         return atan2(y, x) * 180 / .pi
     }
 
+    private func applyPronunciationCorrections(text: String) -> String {
+        var correctedText = text
+        
+        // 単語の長い順にソートして適用することで、「方々」を「方」より先に置換するようにし、
+        // 部分的な置換による誤作動を防ぎます（最長一致優先）
+        let sortedCorrections = pronunciationCorrections.sorted { $0.key.count > $1.key.count }
+        
+        for (word, correction) in sortedCorrections {
+            correctedText = correctedText.replacingOccurrences(of: word, with: correction)
+        }
+        return correctedText
+    }
+
     private func announceShrine(_ shrine: Shrine) {
-        // 神様の名前の配列から、代表的な名前（1つ目）を抽出して結合
-        let deitiesList = shrine.deities
+        // 表示用の神様リスト（漢字）
+        let deitiesDisplayList = shrine.deities
             .compactMap { $0.names.first }
             .joined(separator: "、")
         
-        let message = "\(shrine.name)に到着しました。創建は\(shrine.foundingYear)で、御祭神は\(deitiesList)、御神体は\(shrine.sacredObject)です。\(shrine.episode)"
+        // 音声合成用の神様リスト（読みかなを優先、なければ漢字）
+        let deitiesSpokenList = shrine.deities
+            .map { $0.readings?.first ?? $0.names.first }
+            .compactMap { $0 }
+            .joined(separator: "、")
         
-        TTSService.shared.speak(message)
+        let displayMessage = "\(shrine.name)に到着しました。創建は\(shrine.foundingYear)で、御祭神は\(deitiesDisplayList)、御神体は\(shrine.sacredObject)です。\(shrine.episode)"
+        let spokenBaseMessage = "\(shrine.name)に到着しました。創建は\(shrine.foundingYear)で、御祭神は\(deitiesSpokenList)、御神体は\(shrine.sacredObject)です。\(shrine.episode)"
         
-        // Delay the panel opening slightly to ensure TTS audio starts before the view transition
+        // 音声合成にはさらに「読み方の補正」を適用して最終的なテキストを作成
+        let spokenMessage = applyPronunciationCorrections(text: spokenBaseMessage)
+        TTSService.shared.speak(spokenMessage)
+        
+        // パネル表示用には漢字メッセージを使用
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            AIConciergeViewModel.shared.addAnnouncementMessage(message)
+            AIConciergeViewModel.shared.addAnnouncementMessage(displayMessage)
         }
     }
 
