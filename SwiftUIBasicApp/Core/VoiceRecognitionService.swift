@@ -12,6 +12,8 @@ class VoiceRecognitionService: NSObject, SFSpeechRecognizerDelegate {
     
     private var lastTranscription: String?
     private var isTapInstalled = false
+    private var stopContinuation: CheckedContinuation<String?, Never>?
+    private var stopTimeoutWorkItem: DispatchWorkItem?
 
     var onPartialResult: ((String) -> Void)?
     var onError: ((String) -> Void)?
@@ -81,34 +83,66 @@ class VoiceRecognitionService: NSObject, SFSpeechRecognizerDelegate {
             if let result = result {
                 let transcription = result.bestTranscription.formattedString
                 print("[VoiceRec] Partial result: \(transcription)")
-                self?.lastTranscription = transcription
                 DispatchQueue.main.async {
-                    self?.onPartialResult?(transcription)
+                    guard let self else { return }
+                    self.lastTranscription = transcription
+                    self.onPartialResult?(transcription)
+                    if result.isFinal {
+                        self.completeStop(with: transcription)
+                    }
                 }
             }
             if let error = error {
                 let nsError = error as NSError
                 print("[VoiceRec] Error during recognition: \(nsError)")
-                if nsError.domain == "com.apple.speechrecognition.error" && nsError.code == 1 { // Cancelled
-                     return
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    if nsError.domain != "com.apple.speechrecognition.error" || nsError.code != 1 {
+                        self.onError?("認識エラー")
+                    }
+                    self.completeStop(with: self.lastTranscription)
                 }
-                DispatchQueue.main.async { self?.onError?("認識エラー") }
             }
         }
     }
 
     func stopRecording() async -> String? {
-        let finalText = self.lastTranscription
-        stopRecordingInternal()
-        
-        // 0.2秒待機して最終結果を確定させる（以前の実装を継承）
-        try? await Task.sleep(nanoseconds: 200_000_000)
-        
-        self.lastTranscription = nil
-        return finalText
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { [weak self] in
+                guard let self else {
+                    continuation.resume(returning: nil)
+                    return
+                }
+
+                self.stopContinuation = continuation
+                self.stopTimeoutWorkItem?.cancel()
+                let timeoutWorkItem = DispatchWorkItem { [weak self] in
+                    guard let self else { return }
+                    self.completeStop(with: self.lastTranscription)
+                }
+                self.stopTimeoutWorkItem = timeoutWorkItem
+
+                self.stopAudioCapture()
+                self.recognitionTask?.finish()
+
+                // Return the latest partial result if Speech doesn't send a final result.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: timeoutWorkItem)
+            }
+        }
     }
 
-    private func stopRecordingInternal() {
+    private func completeStop(with transcription: String?) {
+        guard let continuation = stopContinuation else { return }
+        stopContinuation = nil
+        stopTimeoutWorkItem?.cancel()
+        stopTimeoutWorkItem = nil
+        lastTranscription = nil
+        recognitionRequest = nil
+        recognitionTask = nil
+        continuation.resume(returning: transcription)
+    }
+
+    private func stopAudioCapture() {
         if audioEngine.isRunning {
             audioEngine.stop()
         }
@@ -117,6 +151,12 @@ class VoiceRecognitionService: NSObject, SFSpeechRecognizerDelegate {
             isTapInstalled = false
         }
         recognitionRequest?.endAudio()
+    }
+
+    private func stopRecordingInternal() {
+        stopAudioCapture()
         recognitionTask?.cancel()
+        recognitionTask = nil
+        recognitionRequest = nil
     }
 }
